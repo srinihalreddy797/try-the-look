@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import GarmentStrip from '../components/GarmentStrip'
 import {
-  formatPrice, getGarment, getJob, getModels, startMix,
+  engineName, formatPrice, getGarment, getJob, getModels, isRealAI, startMix,
   type Garment, type MixStep, type ModelPhoto,
 } from '../lib/api'
 
@@ -160,6 +160,9 @@ export default function MixMatch() {
                 <p className="font-display text-xl">
                   Step {currentIndex + 1} of {steps.length} · adding {STEP_LABEL[steps[currentIndex]?.category]}
                 </p>
+                {isRealAI(steps[0]?.provider) && (
+                  <p className="text-xs text-muted mt-0.5">Each step takes about 30–60 seconds on the free AI GPU.</p>
+                )}
                 <div className="mt-2 flex gap-1">
                   {steps.map((s, i) => (
                     <div key={s.id} className={`h-1 flex-1 ${s.status === 'done' ? 'bg-ink' : i === currentIndex ? 'bg-ink/40 animate-pulse' : 'bg-line'}`} />
@@ -176,7 +179,7 @@ export default function MixMatch() {
           </div>
           <p className="mt-2 text-xs uppercase tracking-widest text-muted flex justify-between">
             <span>{model?.name ?? ''}</span>
-            {finalStep?.status === 'done' && <span>engine: {finalStep.provider}</span>}
+            {finalStep?.status === 'done' && <span>engine: {engineName(finalStep.provider)}</span>}
           </p>
         </section>
 

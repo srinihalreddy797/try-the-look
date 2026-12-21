@@ -20,6 +20,9 @@ class Settings(BaseSettings):
     max_upload_mb: int = 10
     max_image_side: int = 1536  # larger photos are shrunk to this before try-on
 
+    # Give up on an AI try-on after this many seconds
+    tryon_timeout_seconds: float = 180
+
     # MockProvider waits this long to imitate a slow AI model (set 0 in tests)
     mock_delay_seconds: float = 2.0
 

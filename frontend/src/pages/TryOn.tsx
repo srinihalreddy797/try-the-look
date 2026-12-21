@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import GarmentPicker from '../components/GarmentPicker'
 import PhotoUpload from '../components/PhotoUpload'
 import {
-  deleteUpload, formatPrice, getGarment, getModels, savedPhoto, startTryOn,
+  deleteUpload, formatPrice, getGarment, getHealth, getModels, isRealAI, savedPhoto, startTryOn,
   type Garment, type ModelPhoto, type UploadedPhoto,
 } from '../lib/api'
 
@@ -21,9 +21,11 @@ export default function TryOn() {
   const [garment, setGarment] = useState<Garment | null>(null)
   const [starting, setStarting] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [engine, setEngine] = useState<string>()
 
   useEffect(() => {
     getModels().then(setModels).catch(() => {})
+    getHealth().then((h) => setEngine(h.tryon_provider)).catch(() => {})
     const id = Number(params.get('garment'))
     if (id) getGarment(id).then(setGarment).catch(() => {})
   }, [params])
@@ -90,7 +92,7 @@ export default function TryOn() {
             </div>
           ) : (
             <>
-              <PhotoUpload onUploaded={handleUploaded} />
+              <PhotoUpload onUploaded={handleUploaded} realAI={isRealAI(engine)} />
               {models.length > 0 && (
                 <div className="mt-6">
                   <p className="text-xs text-muted mb-2">Or try it on one of our models:</p>

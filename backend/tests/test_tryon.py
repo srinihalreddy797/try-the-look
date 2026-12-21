@@ -60,11 +60,12 @@ def test_unknown_job(client):
 
 
 def test_provider_error_marks_job_failed(client, monkeypatch):
-    monkeypatch.setattr(settings, "tryon_provider", "hf_space")  # not available until Phase 5
+    monkeypatch.setattr(settings, "tryon_provider", "hf_space")
+    monkeypatch.setattr(settings, "hf_space_name", "")  # misconfigured on purpose
     job = start(client, model_id=first_id(client, "/api/models"), garment_id=first_id(client, "/api/garments")).json()
     polled = client.get(f"/api/tryon/{job['id']}").json()
     assert polled["status"] == "failed"
-    assert "Phase 5" in polled["error"]
+    assert "HF_SPACE_NAME" in polled["error"]
     assert polled["result_url"] is None
 
 

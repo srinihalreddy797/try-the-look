@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { getHealth, type Health } from '../lib/api'
+import { engineName, getHealth, type Health } from '../lib/api'
 
 export default function Home() {
   const [health, setHealth] = useState<Health | null>(null)
@@ -37,7 +37,7 @@ export default function Home() {
             }`}
           />
           {health
-            ? `Backend connected · try-on engine: ${health.tryon_provider}`
+            ? `Backend connected · try-on engine: ${engineName(health.tryon_provider)}`
             : error
               ? 'Backend not reachable. Is uvicorn running on port 8000?'
               : 'Checking backend…'}

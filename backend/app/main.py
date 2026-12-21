@@ -10,6 +10,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.config import settings
 from app.db import create_db_and_tables, engine
+from app.tryon import provider_label
 from app.routers import garments, mix, model_photos, tryon, uploads
 
 
@@ -20,7 +21,7 @@ async def lifespan(_: FastAPI):
     yield
 
 
-app = FastAPI(title="TryTheLook API", version="0.4.0", lifespan=lifespan)
+app = FastAPI(title="TryTheLook API", version="0.5.0", lifespan=lifespan)
 
 # Allow the React dev server to call this API from the browser.
 app.add_middleware(
@@ -47,4 +48,4 @@ for folder in ("garments", "models"):
 @app.get("/api/health")
 def health() -> dict:
     """Simple check that the server is running."""
-    return {"status": "ok", "tryon_provider": settings.tryon_provider}
+    return {"status": "ok", "tryon_provider": provider_label()}

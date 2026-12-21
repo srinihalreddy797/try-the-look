@@ -21,7 +21,7 @@ from app.config import settings
 from app.db import get_session
 from app.images import file_hash, save_jpeg
 from app.models import Garment, ModelPhoto, TryOnJob, Upload
-from app.tryon import TryOnError, get_provider
+from app.tryon import TryOnError, get_provider, provider_label
 
 router = APIRouter(prefix="/api/tryon", tags=["try-on"])
 
@@ -86,7 +86,7 @@ def find_or_create_job(
 ) -> tuple[TryOnJob, bool]:
     """Return (job, created). input_key fingerprints the photo going in: the person's photo,
     or for a later Mix & Match step, the cache key of the step before (same chain → same key)."""
-    provider_name = settings.tryon_provider
+    provider_name = provider_label()
     garment_hash = file_hash(settings.media_dir / garment.image_path)
     cache_key = hashlib.sha256(f"{input_key}:{garment_hash}:{garment.category}:{provider_name}".encode()).hexdigest()
 

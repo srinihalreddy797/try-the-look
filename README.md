@@ -77,9 +77,15 @@ replies straight away with its id, and does the work in the background. The page
 status every ~1 s and shows the image when it is `done`. Results are **cached** by a hash of
 (person photo, garment photo, engine), so the same combination is never generated twice.
 
-The engine is chosen by `TRYON_PROVIDER` in `.env`. Right now only `mock` exists: it pastes the
-garment over the photo and labels it "MOCK TRY-ON", so we can build and test everything without a GPU.
-The real AI engine (`hf_space`) arrives in Phase 5.
+The engine is chosen by `TRYON_PROVIDER` in `.env`:
+- `mock` pastes the garment over the photo and labels it "MOCK TRY-ON" (instant, no GPU).
+- `hf_space` sends the photos to a try-on model running on a free Hugging Face GPU ("ZeroGPU") via
+  `gradio_client`. One try-on takes about 30–60 s. Each Space has a small adapter in
+  `backend/app/tryon/hf_space.py` that maps our inputs to its API. Errors (Space down, GPU quota used up,
+  timeout) become a clear message on the result page instead of a crash.
+
+The engine's name is part of the cache key, so results from different AI models are never mixed up.
+Example results are in [docs/screenshots/](docs/screenshots/).
 
 ### How Mix & Match works
 An outfit is a **chain** of ordinary try-on jobs: step 1 puts the top on the model, step 2 puts the
@@ -94,15 +100,22 @@ Sample images and their licences: see [docs/image-credits.md](docs/image-credits
 
 ## Configuration
 Settings live in `backend/.env` (copied from `.env.example`, never committed):
-- `TRYON_PROVIDER`: `mock` (no AI, for development) or `hf_space` (a real AI model on Hugging Face)
-- `HF_SPACE_NAME`, `HF_TOKEN`: used only with `hf_space`
+- `TRYON_PROVIDER`: `mock` (instant fake result, for UI work and tests) or `hf_space` (real AI on Hugging Face)
+- `HF_SPACE_NAME`: which AI model. Supported:
+  - `fashn-ai/fashn-vton-1.5`: tops, bottoms and dresses (**recommended**, needed for Mix & Match)
+  - `yisol/IDM-VTON`: tops only
+- `HF_TOKEN`: your Hugging Face access token (huggingface.co → Settings → Access Tokens → "Read").
+  Optional, but without it the free GPU quota is very small.
+- `TRYON_TIMEOUT_SECONDS`: give up on an AI try-on after this long (default 180)
+
+Tip: use `mock` while working on pages, and `hf_space` for demos, to save free GPU time.
 
 ## Build progress
 - [x] Phase 1: project setup, `/api/health`
 - [x] Phase 2: garments and model photos, lookbook with filters
 - [x] Phase 3: try-on job system (mock)
 - [x] Phase 4: Mix & Match
-- [ ] Phase 5: real AI try-on via Hugging Face
+- [x] Phase 5: real AI try-on via Hugging Face
 - [ ] Phase 6: saved looks and compare
 - [ ] Phase 7: polish
 - [ ] Phase 8: docs for the report

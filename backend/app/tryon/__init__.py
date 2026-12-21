@@ -3,7 +3,15 @@ from app.config import settings
 from app.tryon.base import TryOnError, TryOnProvider
 from app.tryon.mock import MockProvider
 
-__all__ = ["TryOnError", "TryOnProvider", "get_provider"]
+__all__ = ["TryOnError", "TryOnProvider", "get_provider", "provider_label"]
+
+
+def provider_label() -> str:
+    """A name for the engine in use, stored with each job and part of the cache key, so results
+    from different AI models are never mixed up (important when comparing models for the report)."""
+    if settings.tryon_provider.lower() == "hf_space":
+        return f"hf_space:{settings.hf_space_name}"
+    return settings.tryon_provider.lower()
 
 
 def get_provider() -> TryOnProvider:
@@ -11,5 +19,7 @@ def get_provider() -> TryOnProvider:
     if name == "mock":
         return MockProvider(delay_seconds=settings.mock_delay_seconds)
     if name == "hf_space":
-        raise TryOnError("The Hugging Face provider is added in Phase 5. Set TRYON_PROVIDER=mock for now.")
+        from app.tryon.hf_space import HFSpaceProvider
+
+        return HFSpaceProvider(settings.hf_space_name, settings.hf_token, settings.tryon_timeout_seconds)
     raise TryOnError(f"Unknown TRYON_PROVIDER '{settings.tryon_provider}'. Use 'mock' or 'hf_space'.")

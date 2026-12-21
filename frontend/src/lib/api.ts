@@ -125,3 +125,10 @@ export function startMix(body: {
     body: JSON.stringify(body),
   })
 }
+
+// ---------- Phase 5: real AI engine ----------
+
+/** "hf_space:fashn-ai/fashn-vton-1.5" → "fashn-vton-1.5"; "mock" stays "mock". */
+export const engineName = (provider: string) => provider.split('/').pop()!.replace('hf_space:', '')
+
+export const isRealAI = (provider: string | undefined) => !!provider && provider !== 'mock'
