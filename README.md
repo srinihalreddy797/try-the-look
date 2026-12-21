@@ -63,6 +63,25 @@ pytest
 | `GET /api/garments/filters` | values for the filter bar |
 | `GET /api/garments/{id}` | one garment |
 | `GET /api/models?gender=` | realistic model photos for Mix & Match |
+| `POST /api/uploads` | upload your photo (jpg/png/webp, max 10 MB; checked, rotated, resized, metadata removed) |
+| `GET /api/uploads/{id}/image` | view your uploaded photo (private, only by its secret id) |
+| `DELETE /api/uploads/{id}` | delete your photo **and every try-on result made from it** |
+| `POST /api/tryon` | start a try-on: `{garment_id, upload_id}` or `{garment_id, model_id}` → returns a job id at once |
+| `GET /api/tryon/{job_id}` | job status: `queued` → `running` → `done` / `failed` |
+| `GET /api/tryon/{job_id}/result` | the finished image |
+
+### How try-on works
+AI try-on takes 10–60 seconds, too long for one web request. So the backend creates a **job**,
+replies straight away with its id, and does the work in the background. The page asks for the job's
+status every ~1 s and shows the image when it is `done`. Results are **cached** by a hash of
+(person photo, garment photo, engine), so the same combination is never generated twice.
+
+The engine is chosen by `TRYON_PROVIDER` in `.env`. Right now only `mock` exists: it pastes the
+garment over the photo and labels it "MOCK TRY-ON", so we can build and test everything without a GPU.
+The real AI engine (`hf_space`) arrives in Phase 5.
+
+**Privacy:** uploaded photos are not in any public folder, are served with `no-store` caching headers,
+and can be deleted from the Try On page at any time.
 
 Sample images and their licences: see [docs/image-credits.md](docs/image-credits.md).
 
@@ -74,7 +93,7 @@ Settings live in `backend/.env` (copied from `.env.example`, never committed):
 ## Build progress
 - [x] Phase 1: project setup, `/api/health`
 - [x] Phase 2: garments and model photos, lookbook with filters
-- [ ] Phase 3: try-on job system (mock)
+- [x] Phase 3: try-on job system (mock)
 - [ ] Phase 4: Mix & Match
 - [ ] Phase 5: real AI try-on via Hugging Face
 - [ ] Phase 6: saved looks and compare

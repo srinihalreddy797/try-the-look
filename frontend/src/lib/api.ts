@@ -46,3 +46,63 @@ export function getGarments(filters: Record<string, string>) {
 }
 
 export const formatPrice = (rupees: number) => `₹${rupees.toLocaleString('en-IN')}`
+
+// ---------- Phase 3: uploads and try-on jobs ----------
+
+export type UploadedPhoto = { id: string; image_url: string; width: number; height: number }
+
+export type TryOnJob = {
+  id: string
+  status: 'queued' | 'running' | 'done' | 'failed'
+  garment_id: number
+  upload_id: string | null
+  model_id: number | null
+  provider: string
+  result_url: string | null
+  error: string | null
+  cached?: boolean
+}
+
+export const MAX_UPLOAD_MB = 10
+const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp']
+
+async function send<T>(path: string, init: RequestInit): Promise<T> {
+  const res = await fetch(path, init)
+  if (!res.ok) {
+    // FastAPI puts the reason in `detail`; show it to the user when it's a plain sentence.
+    const body = await res.json().catch(() => null)
+    throw new Error(typeof body?.detail === 'string' ? body.detail : `Request failed (${res.status})`)
+  }
+  return res.status === 204 ? (undefined as T) : res.json()
+}
+
+export async function uploadPhoto(file: File): Promise<UploadedPhoto> {
+  // Quick checks in the browser for instant feedback. The server checks again; never trust only the browser.
+  if (!ALLOWED_TYPES.includes(file.type)) throw new Error('Please choose a JPG, PNG or WebP image.')
+  if (file.size > MAX_UPLOAD_MB * 1024 * 1024) throw new Error(`Image is too large. The limit is ${MAX_UPLOAD_MB} MB.`)
+  const form = new FormData()
+  form.append('file', file)
+  return send('/api/uploads', { method: 'POST', body: form })
+}
+
+export const deleteUpload = (id: string) => send<void>(`/api/uploads/${id}`, { method: 'DELETE' })
+
+export const getGarment = (id: number) => get<Garment>(`/api/garments/${id}`)
+
+export function startTryOn(body: { garment_id: number; upload_id?: string; model_id?: number }) {
+  return send<TryOnJob>('/api/tryon', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+}
+
+export const getJob = (id: string) => send<TryOnJob>(`/api/tryon/${id}`, {})
+
+// Remember the user's uploaded photo in this browser only, so a page refresh doesn't lose it.
+const PHOTO_KEY = 'trythelook.photo'
+export const savedPhoto = {
+  get: (): UploadedPhoto | null => JSON.parse(localStorage.getItem(PHOTO_KEY) ?? 'null'),
+  set: (p: UploadedPhoto) => localStorage.setItem(PHOTO_KEY, JSON.stringify(p)),
+  clear: () => localStorage.removeItem(PHOTO_KEY),
+}

@@ -1,8 +1,20 @@
 """Database tables.
 
-Garment and ModelPhoto are added in Phase 2. Look, TryOnJob and User come in later phases.
+Phase 2: Garment, ModelPhoto. Phase 3: Upload, TryOnJob. Look and User come in later phases.
 """
+from datetime import datetime, timezone
+from uuid import uuid4
+
 from sqlmodel import Field, SQLModel
+
+
+def now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def new_id() -> str:
+    # Random, unguessable ids: knowing one upload's id doesn't reveal any other.
+    return uuid4().hex
 
 
 class Garment(SQLModel, table=True):
@@ -26,3 +38,28 @@ class ModelPhoto(SQLModel, table=True):
     image_path: str
     source: str
     license: str
+
+
+class Upload(SQLModel, table=True):
+    """A photo a user uploaded of themselves. Private: never served from a public folder."""
+
+    id: str = Field(default_factory=new_id, primary_key=True)
+    image_path: str  # relative to media folder, e.g. "uploads/<id>.jpg"
+    image_hash: str  # sha256 of the stored file, used for the result cache
+    created_at: datetime = Field(default_factory=now)
+
+
+class TryOnJob(SQLModel, table=True):
+    """One try-on request: put `garment` on a person (an Upload or a ModelPhoto)."""
+
+    id: str = Field(default_factory=new_id, primary_key=True)
+    status: str = Field(default="queued", index=True)  # queued | running | done | failed
+    upload_id: str | None = Field(default=None, foreign_key="upload.id", index=True)
+    model_id: int | None = Field(default=None, foreign_key="modelphoto.id")
+    garment_id: int = Field(foreign_key="garment.id")
+    provider: str
+    cache_key: str = Field(index=True)  # hash of (person image, garment image, provider)
+    result_path: str | None = None
+    error: str | None = None
+    created_at: datetime = Field(default_factory=now)
+    finished_at: datetime | None = None

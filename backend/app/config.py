@@ -16,5 +16,12 @@ class Settings(BaseSettings):
     frontend_origin: str = "http://localhost:5173"
     media_dir: Path = BACKEND_DIR / "media"
 
+    # Uploads
+    max_upload_mb: int = 10
+    max_image_side: int = 1536  # larger photos are shrunk to this before try-on
+
+    # MockProvider waits this long to imitate a slow AI model (set 0 in tests)
+    mock_delay_seconds: float = 2.0
+
 
 settings = Settings()

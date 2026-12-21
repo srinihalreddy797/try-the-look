@@ -1,0 +1,76 @@
+from app.config import settings
+from tests.test_uploads import image_bytes, upload
+
+
+def first_id(client, path):
+    return client.get(path).json()[0]["id"]
+
+
+def start(client, **body):
+    return client.post("/api/tryon", json=body)
+
+
+def test_full_flow_with_user_photo(client):
+    """upload → start job → poll → result, all through the MockProvider."""
+    photo = upload(client, image_bytes()).json()
+    garment_id = first_id(client, "/api/garments")
+
+    res = start(client, upload_id=photo["id"], garment_id=garment_id)
+    assert res.status_code == 202
+    job = res.json()
+    assert job["cached"] is False
+
+    # TestClient runs background tasks before returning, so the job is already finished.
+    polled = client.get(f"/api/tryon/{job['id']}").json()
+    assert polled["status"] == "done"
+    assert polled["provider"] == "mock"
+
+    result = client.get(polled["result_url"])
+    assert result.status_code == 200
+    assert result.headers["content-type"] == "image/jpeg"
+
+
+def test_tryon_on_model_photo(client):
+    job = start(client, model_id=first_id(client, "/api/models"), garment_id=first_id(client, "/api/garments")).json()
+    assert client.get(f"/api/tryon/{job['id']}").json()["status"] == "done"
+
+
+def test_same_combo_is_cached(client):
+    photo = upload(client, image_bytes()).json()
+    garment_id = first_id(client, "/api/garments")
+    first = start(client, upload_id=photo["id"], garment_id=garment_id).json()
+    second = start(client, upload_id=photo["id"], garment_id=garment_id).json()
+    assert second["cached"] is True
+    assert second["id"] == first["id"]
+
+
+def test_needs_exactly_one_person(client):
+    garment_id = first_id(client, "/api/garments")
+    assert start(client, garment_id=garment_id).status_code == 422
+    assert start(client, garment_id=garment_id, upload_id="x", model_id=1).status_code == 422
+
+
+def test_unknown_garment_or_photo(client):
+    assert start(client, model_id=first_id(client, "/api/models"), garment_id=9999).status_code == 404
+    assert start(client, upload_id="nope", garment_id=first_id(client, "/api/garments")).status_code == 404
+
+
+def test_unknown_job(client):
+    assert client.get("/api/tryon/does-not-exist").status_code == 404
+
+
+def test_provider_error_marks_job_failed(client, monkeypatch):
+    monkeypatch.setattr(settings, "tryon_provider", "hf_space")  # not available until Phase 5
+    job = start(client, model_id=first_id(client, "/api/models"), garment_id=first_id(client, "/api/garments")).json()
+    polled = client.get(f"/api/tryon/{job['id']}").json()
+    assert polled["status"] == "failed"
+    assert "Phase 5" in polled["error"]
+    assert polled["result_url"] is None
+
+
+def test_deleting_photo_deletes_its_results(client, test_settings):
+    photo = upload(client, image_bytes()).json()
+    job = start(client, upload_id=photo["id"], garment_id=first_id(client, "/api/garments")).json()
+    client.delete(f"/api/uploads/{photo['id']}")
+    assert client.get(f"/api/tryon/{job['id']}").status_code == 404
+    assert list((test_settings / "results").iterdir()) == []
