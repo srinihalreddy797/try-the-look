@@ -87,14 +87,17 @@ class HFSpaceProvider(TryOnProvider):
             job.cancel()
             raise TryOnError(f"The AI took longer than {int(self.timeout_seconds)} seconds. The free GPU may be busy; please try again.") from exc
         except Exception as exc:
-            raise TryOnError(friendly_error(exc)) from exc
+            raise TryOnError(friendly_error(exc, has_token=bool(self.token))) from exc
 
         return load_output(output)
 
 
-def friendly_error(exc: Exception) -> str:
+def friendly_error(exc: Exception, has_token: bool = False) -> str:
     text = str(exc).lower()
-    if "quota" in text or ("gpu" in text and "exceed" in text):
+    if "quota" in text or "runs limit" in text or ("gpu" in text and "exceed" in text):
+        if has_token:
+            return ("Today's free AI GPU limit for this Hugging Face account is used up. "
+                    "It resets within 24 hours (Hugging Face PRO gives more).")
         return "The free AI GPU quota is used up for now. Add HF_TOKEN in .env for more, or try again later."
     if "queue" in text and "full" in text:
         return "The AI service is busy right now. Please try again in a minute."

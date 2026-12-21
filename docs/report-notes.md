@@ -78,7 +78,7 @@ pieces look together, or how they would look on the shopper.
 
 ## 6. Testing
 
-47 automated backend tests (`cd backend && pytest`), all passing. None need internet or a GPU: they use the
+48 automated backend tests (`cd backend && pytest`), all passing. None need internet or a GPU: they use the
 mock engine or a fake Hugging Face Space.
 
 | Area | Tests | Examples of what is checked |
@@ -87,7 +87,7 @@ mock engine or a fake Hugging Face Space.
 | Uploads | 7 | JPG/PNG/WebP accepted; text file rejected; **fake .jpg rejected**; size limit; resize; delete |
 | Try-on jobs | 10 | full upload → job → poll → result flow; cache hit; validation; provider error → failed; stuck job expires; delete cascades |
 | Mix & Match | 7 | top-then-bottom order; **changing only the bottom reuses step 1**; dress = one step; wrong category rejected |
-| Hugging Face provider | 8 | category mapping; IDM-VTON rejects bottoms; timeout cancels; quota message; Space unreachable |
+| Hugging Face provider | 9 | category mapping; IDM-VTON rejects bottoms; timeout cancels; quota and daily-limit messages; Space unreachable |
 | Saved looks | 6 | save/list/delete; saving twice keeps one; **another browser can't see or delete your looks** |
 | Featured / health | 2 | only generated looks listed; server health |
 
@@ -119,7 +119,9 @@ Result images are 576×768 (FASHN output size).
 - When the new garment is close in colour to what the model already wears, the change can be weak
   (cream chinos on a model in white jeans came out nearly white).
 - Bottoms and dresses are only supported by FASHN; IDM-VTON does tops only.
-- The free GPU has a small quota without a Hugging Face token; heavy use returns "quota used up".
+- Free GPU limits: without a Hugging Face token the quota is very small; with a free account there is
+  a daily limit on ZeroGPU runs (about a dozen try-ons in our testing) that resets within 24 hours.
+  Hugging Face PRO raises it to 40 GPU-minutes a day. The app shows a clear message when the limit is hit.
 - Output resolution (576×768) is lower than the input photos.
 - Results depend on the user's photo: full-body, front-facing, plain background works best.
 

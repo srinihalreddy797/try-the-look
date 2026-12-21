@@ -111,3 +111,10 @@ def test_provider_label_includes_space(monkeypatch):
     monkeypatch.setattr(settings, "tryon_provider", "hf_space")
     monkeypatch.setattr(settings, "hf_space_name", "yisol/IDM-VTON")
     assert provider_label() == "hf_space:yisol/IDM-VTON"
+
+
+def test_daily_limit_with_token_says_it_resets(monkeypatch, images):
+    person, garment, _ = images
+    use_fake(monkeypatch, RuntimeError("You have exceeded your ZeroGPU runs limit. Subscribe to Hugging Face PRO"))
+    with pytest.raises(TryOnError, match="resets within 24 hours"):
+        HFSpaceProvider("fashn-ai/fashn-vton-1.5", token="hf_test").run(person, garment, "top")
