@@ -106,3 +106,22 @@ export const savedPhoto = {
   set: (p: UploadedPhoto) => localStorage.setItem(PHOTO_KEY, JSON.stringify(p)),
   clear: () => localStorage.removeItem(PHOTO_KEY),
 }
+
+// ---------- Phase 4: Mix & Match ----------
+
+export type MixStep = TryOnJob & { category: Garment['category'] }
+export type MixResponse = { final_job_id: string; cached: boolean; steps: MixStep[] }
+
+export function startMix(body: {
+  model_id?: number
+  upload_id?: string
+  top_id?: number
+  bottom_id?: number
+  dress_id?: number
+}) {
+  return send<MixResponse>('/api/mix', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+}

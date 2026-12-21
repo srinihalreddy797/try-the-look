@@ -69,6 +69,7 @@ pytest
 | `POST /api/tryon` | start a try-on: `{garment_id, upload_id}` or `{garment_id, model_id}` → returns a job id at once |
 | `GET /api/tryon/{job_id}` | job status: `queued` → `running` → `done` / `failed` |
 | `GET /api/tryon/{job_id}/result` | the finished image |
+| `POST /api/mix` | Mix & Match: `{model_id or upload_id, top_id?, bottom_id?}` or `{…, dress_id}` → the steps' job ids |
 
 ### How try-on works
 AI try-on takes 10–60 seconds, too long for one web request. So the backend creates a **job**,
@@ -79,6 +80,12 @@ status every ~1 s and shows the image when it is `done`. Results are **cached** 
 The engine is chosen by `TRYON_PROVIDER` in `.env`. Right now only `mock` exists: it pastes the
 garment over the photo and labels it "MOCK TRY-ON", so we can build and test everything without a GPU.
 The real AI engine (`hf_space`) arrives in Phase 5.
+
+### How Mix & Match works
+An outfit is a **chain** of ordinary try-on jobs: step 1 puts the top on the model, step 2 puts the
+bottom on step 1's result (a dress is a single step). Each step is cached on its own, so changing only
+the bottom re-runs only step 2. The outfit is stored in the page address
+(e.g. `/mix?model=5&top=13&bottom=28`); add `&show=1` to a link to show the look as soon as it opens.
 
 **Privacy:** uploaded photos are not in any public folder, are served with `no-store` caching headers,
 and can be deleted from the Try On page at any time.
@@ -94,7 +101,7 @@ Settings live in `backend/.env` (copied from `.env.example`, never committed):
 - [x] Phase 1: project setup, `/api/health`
 - [x] Phase 2: garments and model photos, lookbook with filters
 - [x] Phase 3: try-on job system (mock)
-- [ ] Phase 4: Mix & Match
+- [x] Phase 4: Mix & Match
 - [ ] Phase 5: real AI try-on via Hugging Face
 - [ ] Phase 6: saved looks and compare
 - [ ] Phase 7: polish

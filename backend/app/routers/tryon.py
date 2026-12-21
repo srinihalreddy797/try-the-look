@@ -8,6 +8,7 @@ AI try-on is slow (10–60 s), too long to keep a web request waiting. So:
 Results are cached: the same person photo + garment + provider is never generated twice.
 """
 import hashlib
+import time
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
@@ -24,17 +25,24 @@ from app.tryon import TryOnError, get_provider
 
 router = APIRouter(prefix="/api/tryon", tags=["try-on"])
 
+ACTIVE = ("queued", "running")
 
-class TryOnRequest(BaseModel):
-    garment_id: int
-    upload_id: str | None = None  # a user's photo…
-    model_id: int | None = None  # …or one of our model photos (exactly one of the two)
+
+class PersonRef(BaseModel):
+    """Who to dress: a user's uploaded photo or one of our model photos (exactly one)."""
+
+    upload_id: str | None = None
+    model_id: int | None = None
 
     @model_validator(mode="after")
     def one_person(self):
         if (self.upload_id is None) == (self.model_id is None):
             raise ValueError("Give exactly one of upload_id or model_id")
         return self
+
+
+class TryOnRequest(PersonRef):
+    garment_id: int
 
 
 def job_out(job: TryOnJob) -> dict:
@@ -44,51 +52,76 @@ def job_out(job: TryOnJob) -> dict:
         "garment_id": job.garment_id,
         "upload_id": job.upload_id,
         "model_id": job.model_id,
+        "base_job_id": job.base_job_id,
         "provider": job.provider,
         "result_url": f"/api/tryon/{job.id}/result" if job.status == "done" else None,
         "error": job.error,
     }
 
 
-@router.post("", status_code=202)
-def start_tryon(req: TryOnRequest, background: BackgroundTasks, session: Session = Depends(get_session)) -> dict:
-    garment = session.get(Garment, req.garment_id)
+# ---------- shared helpers (also used by Mix & Match) ----------
+
+def get_garment_or_404(session: Session, garment_id: int) -> Garment:
+    garment = session.get(Garment, garment_id)
     if not garment:
         raise HTTPException(404, "Garment not found")
+    return garment
 
-    if req.upload_id:
-        upload = session.get(Upload, req.upload_id)
+
+def person_hash(session: Session, person: PersonRef) -> str:
+    """Fingerprint of the starting photo, used in the cache key. Also checks the person exists."""
+    if person.upload_id:
+        upload = session.get(Upload, person.upload_id)
         if not upload:
             raise HTTPException(404, "Photo not found. It may have been deleted.")
-        person_hash = upload.image_hash
-    else:
-        model = session.get(ModelPhoto, req.model_id)
-        if not model:
-            raise HTTPException(404, "Model not found")
-        person_hash = file_hash(settings.media_dir / model.image_path)
+        return upload.image_hash
+    model = session.get(ModelPhoto, person.model_id)
+    if not model:
+        raise HTTPException(404, "Model not found")
+    return file_hash(settings.media_dir / model.image_path)
 
+
+def find_or_create_job(
+    session: Session, person: PersonRef, garment: Garment, input_key: str, base: TryOnJob | None = None
+) -> tuple[TryOnJob, bool]:
+    """Return (job, created). input_key fingerprints the photo going in: the person's photo,
+    or for a later Mix & Match step, the cache key of the step before (same chain → same key)."""
     provider_name = settings.tryon_provider
     garment_hash = file_hash(settings.media_dir / garment.image_path)
-    cache_key = hashlib.sha256(f"{person_hash}:{garment_hash}:{garment.category}:{provider_name}".encode()).hexdigest()
+    cache_key = hashlib.sha256(f"{input_key}:{garment_hash}:{garment.category}:{provider_name}".encode()).hexdigest()
 
-    # Cache: reuse a finished (or still running) job for the exact same inputs.
-    # Only reuse jobs for the same uploader, so one user's photo is never linked to another's job.
+    # Reuse a finished or in-progress job for exactly the same inputs. Only for the same owner,
+    # so one user's photo is never linked to another user's job.
     existing = session.exec(
-        select(TryOnJob)
-        .where(TryOnJob.cache_key == cache_key, TryOnJob.status != "failed")
-        .where(TryOnJob.upload_id == req.upload_id, TryOnJob.model_id == req.model_id)
+        select(TryOnJob).where(
+            TryOnJob.cache_key == cache_key,
+            TryOnJob.status != "failed",
+            TryOnJob.upload_id == person.upload_id,
+            TryOnJob.model_id == person.model_id,
+            TryOnJob.base_job_id == (base.id if base else None),
+        )
     ).first()
     if existing:
-        return {**job_out(existing), "cached": True}
+        return existing, False
 
     job = TryOnJob(
-        upload_id=req.upload_id, model_id=req.model_id, garment_id=garment.id,
-        provider=provider_name, cache_key=cache_key,
+        upload_id=person.upload_id, model_id=person.model_id, garment_id=garment.id,
+        base_job_id=base.id if base else None, provider=provider_name, cache_key=cache_key,
     )
     session.add(job)
     session.commit()
-    background.add_task(run_job, job.id, session.get_bind())
-    return {**job_out(job), "cached": False}
+    return job, True
+
+
+# ---------- routes ----------
+
+@router.post("", status_code=202)
+def start_tryon(req: TryOnRequest, background: BackgroundTasks, session: Session = Depends(get_session)) -> dict:
+    garment = get_garment_or_404(session, req.garment_id)
+    job, created = find_or_create_job(session, req, garment, person_hash(session, req))
+    if created:
+        background.add_task(run_jobs, [job.id], session.get_bind())
+    return {**job_out(job), "cached": not created}
 
 
 @router.get("/{job_id}")
@@ -111,24 +144,26 @@ def get_result(job_id: str, session: Session = Depends(get_session)):
     )
 
 
+# ---------- background work ----------
+
+def run_jobs(job_ids: list[str], engine: Engine) -> None:
+    """Run jobs one after another (Mix & Match steps must go in order). Skips ones already done."""
+    for job_id in job_ids:
+        run_job(job_id, engine)
+
+
 def run_job(job_id: str, engine: Engine) -> None:
-    """Runs in the background after POST /api/tryon has already replied."""
+    """Runs in the background after the request has already replied."""
     with Session(engine) as session:
         job = session.get(TryOnJob, job_id)
-        if not job:
-            return
+        if not job or job.status != "queued":
+            return  # already handled (e.g. a cached step reused by another request)
         job.status = "running"
         session.commit()
 
         try:
             garment = session.get(Garment, job.garment_id)
-            if job.upload_id:
-                person_path = settings.media_dir / session.get(Upload, job.upload_id).image_path
-            else:
-                person_path = settings.media_dir / session.get(ModelPhoto, job.model_id).image_path
-
-            result = get_provider().run(person_path, settings.media_dir / garment.image_path, garment.category)
-
+            result = get_provider().run(person_image_path(session, job), settings.media_dir / garment.image_path, garment.category)
             job.result_path = f"results/{job.id}.jpg"
             save_jpeg(result, settings.media_dir / job.result_path)
             job.status = "done"
@@ -140,9 +175,31 @@ def run_job(job_id: str, engine: Engine) -> None:
         session.commit()
 
 
+def person_image_path(session: Session, job: TryOnJob):
+    if job.base_job_id:
+        base = wait_for(session, job.base_job_id)
+        if base.status != "done":
+            raise TryOnError("The previous step of this outfit failed, so this step could not run.")
+        return settings.media_dir / base.result_path
+    if job.upload_id:
+        return settings.media_dir / session.get(Upload, job.upload_id).image_path
+    return settings.media_dir / session.get(ModelPhoto, job.model_id).image_path
+
+
+def wait_for(session: Session, job_id: str, timeout_s: float = 600) -> TryOnJob:
+    """A reused earlier step might still be running in another request's background task."""
+    deadline = time.monotonic() + timeout_s
+    while True:
+        job = session.get(TryOnJob, job_id)
+        session.refresh(job)
+        if job.status not in ACTIVE or time.monotonic() > deadline:
+            return job
+        time.sleep(0.5)
+
+
 def fail_interrupted_jobs(engine: Engine) -> None:
     """On startup: jobs left queued/running by a server restart will never finish, so mark them failed."""
     with Session(engine) as session:
-        for job in session.exec(select(TryOnJob).where(TryOnJob.status.in_(["queued", "running"]))).all():
+        for job in session.exec(select(TryOnJob).where(TryOnJob.status.in_(ACTIVE))).all():
             job.status, job.error = "failed", "The server restarted before this finished. Please try again."
         session.commit()

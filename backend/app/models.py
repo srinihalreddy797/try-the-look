@@ -50,13 +50,20 @@ class Upload(SQLModel, table=True):
 
 
 class TryOnJob(SQLModel, table=True):
-    """One try-on request: put `garment` on a person (an Upload or a ModelPhoto)."""
+    """One try-on step: put `garment` on a person.
+
+    The person is an Upload or a ModelPhoto, or (for Mix & Match) the result of an earlier
+    job given by base_job_id: e.g. step 1 puts the top on the model, step 2 puts the bottom on
+    step 1's result. upload_id / model_id always name the original person, so deleting a user's
+    photo also finds and deletes every step built on it.
+"""
 
     id: str = Field(default_factory=new_id, primary_key=True)
     status: str = Field(default="queued", index=True)  # queued | running | done | failed
     upload_id: str | None = Field(default=None, foreign_key="upload.id", index=True)
     model_id: int | None = Field(default=None, foreign_key="modelphoto.id")
     garment_id: int = Field(foreign_key="garment.id")
+    base_job_id: str | None = Field(default=None, foreign_key="tryonjob.id")
     provider: str
     cache_key: str = Field(index=True)  # hash of (person image, garment image, provider)
     result_path: str | None = None
