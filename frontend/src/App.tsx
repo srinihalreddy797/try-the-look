@@ -1,0 +1,20 @@
+import { Route, Routes } from 'react-router-dom'
+import Layout from './components/Layout'
+import Home from './pages/Home'
+import ComingSoon from './pages/ComingSoon'
+import Lookbook from './pages/Lookbook'
+
+export default function App() {
+  return (
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<Home />} />
+        <Route path="lookbook" element={<Lookbook />} />
+        <Route path="mix" element={<ComingSoon title="Mix & Match" phase={4} />} />
+        <Route path="try-on" element={<ComingSoon title="Try on yourself" phase={3} />} />
+        <Route path="saved" element={<ComingSoon title="Saved looks" phase={6} />} />
+        <Route path="*" element={<ComingSoon title="Page not found" />} />
+      </Route>
+    </Routes>
+  )
+}

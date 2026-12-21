@@ -1,0 +1,521 @@
+{
+  "models": [
+    {
+      "slug": "theo",
+      "name": "Theo",
+      "gender": "men",
+      "image": "models/theo.jpg",
+      "source": "CatVTON demo (zhengchong/CatVTON on Hugging Face)",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    {
+      "slug": "kai",
+      "name": "Kai",
+      "gender": "men",
+      "image": "models/kai.jpg",
+      "source": "CatVTON demo (zhengchong/CatVTON on Hugging Face)",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    {
+      "slug": "malik",
+      "name": "Malik",
+      "gender": "men",
+      "image": "models/malik.jpg",
+      "source": "OOTDiffusion demo (levihsu/OOTDiffusion on Hugging Face)",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    {
+      "slug": "rohan",
+      "name": "Rohan",
+      "gender": "men",
+      "image": "models/rohan.jpg",
+      "source": "OOTDiffusion demo (levihsu/OOTDiffusion on Hugging Face)",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    {
+      "slug": "mei",
+      "name": "Mei",
+      "gender": "women",
+      "image": "models/mei.jpg",
+      "source": "OOTDiffusion demo (levihsu/OOTDiffusion on Hugging Face)",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    {
+      "slug": "hana",
+      "name": "Hana",
+      "gender": "women",
+      "image": "models/hana.jpg",
+      "source": "OOTDiffusion demo (levihsu/OOTDiffusion on Hugging Face)",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    {
+      "slug": "sofia",
+      "name": "Sofia",
+      "gender": "women",
+      "image": "models/sofia.jpg",
+      "source": "OOTDiffusion demo (levihsu/OOTDiffusion on Hugging Face)",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    {
+      "slug": "amara",
+      "name": "Amara",
+      "gender": "women",
+      "image": "models/amara.jpg",
+      "source": "OOTDiffusion demo (levihsu/OOTDiffusion on Hugging Face)",
+      "license": "CC BY-NC-SA 4.0"
+    }
+  ],
+  "garments": [
+    {
+      "slug": "velvet-wrap-top",
+      "name": "Velvet Wrap Top",
+      "category": "top",
+      "colour": "blue",
+      "occasion": "party",
+      "price": 1899,
+      "image": "garments/velvet-wrap-top.jpg",
+      "source": "IDM-VTON demo (yisol/IDM-VTON on Hugging Face)",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    {
+      "slug": "button-front-cami",
+      "name": "Button-Front Cami",
+      "category": "top",
+      "colour": "white",
+      "occasion": "casual",
+      "price": 899,
+      "image": "garments/button-front-cami.jpg",
+      "source": "IDM-VTON demo (yisol/IDM-VTON on Hugging Face)",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    {
+      "slug": "colour-block-polo",
+      "name": "Colour-Block Polo",
+      "category": "top",
+      "colour": "navy",
+      "occasion": "casual",
+      "price": 1299,
+      "image": "garments/colour-block-polo.jpg",
+      "source": "IDM-VTON demo (yisol/IDM-VTON on Hugging Face)",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    {
+      "slug": "rose-henley",
+      "name": "Rose Henley",
+      "category": "top",
+      "colour": "pink",
+      "occasion": "casual",
+      "price": 1099,
+      "image": "garments/rose-henley.jpg",
+      "source": "IDM-VTON demo (yisol/IDM-VTON on Hugging Face)",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    {
+      "slug": "side-tie-tee",
+      "name": "Side-Tie Tee",
+      "category": "top",
+      "colour": "red",
+      "occasion": "casual",
+      "price": 799,
+      "image": "garments/side-tie-tee.jpg",
+      "source": "IDM-VTON demo (yisol/IDM-VTON on Hugging Face)",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    {
+      "slug": "spotted-shell-top",
+      "name": "Spotted Shell Top",
+      "category": "top",
+      "colour": "black",
+      "occasion": "work",
+      "price": 1199,
+      "image": "garments/spotted-shell-top.jpg",
+      "source": "IDM-VTON demo (yisol/IDM-VTON on Hugging Face)",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    {
+      "slug": "striped-wrap-bodysuit",
+      "name": "Striped Wrap Bodysuit",
+      "category": "top",
+      "colour": "black",
+      "occasion": "party",
+      "price": 1499,
+      "image": "garments/striped-wrap-bodysuit.jpg",
+      "source": "IDM-VTON demo (yisol/IDM-VTON on Hugging Face)",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    {
+      "slug": "peach-mock-neck-blouse",
+      "name": "Peach Mock-Neck Blouse",
+      "category": "top",
+      "colour": "orange",
+      "occasion": "work",
+      "price": 1599,
+      "image": "garments/peach-mock-neck-blouse.jpg",
+      "source": "IDM-VTON demo (yisol/IDM-VTON on Hugging Face)",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    {
+      "slug": "lace-sleeve-tee",
+      "name": "Lace-Sleeve Tee",
+      "category": "top",
+      "colour": "blue",
+      "occasion": "casual",
+      "price": 899,
+      "image": "garments/lace-sleeve-tee.jpg",
+      "source": "IDM-VTON demo (yisol/IDM-VTON on Hugging Face)",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    {
+      "slug": "sweetheart-bodysuit",
+      "name": "Sweetheart Bodysuit",
+      "category": "top",
+      "colour": "black",
+      "occasion": "party",
+      "price": 1399,
+      "image": "garments/sweetheart-bodysuit.jpg",
+      "source": "IDM-VTON demo (yisol/IDM-VTON on Hugging Face)",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    {
+      "slug": "breton-stripe-tee",
+      "name": "Breton Stripe Tee",
+      "category": "top",
+      "colour": "white",
+      "occasion": "casual",
+      "price": 999,
+      "image": "garments/breton-stripe-tee.jpg",
+      "source": "OOTDiffusion demo (levihsu/OOTDiffusion on Hugging Face)",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    {
+      "slug": "floral-ruffle-blouse",
+      "name": "Floral Ruffle Blouse",
+      "category": "top",
+      "colour": "black",
+      "occasion": "party",
+      "price": 1799,
+      "image": "garments/floral-ruffle-blouse.jpg",
+      "source": "OOTDiffusion demo (levihsu/OOTDiffusion on Hugging Face)",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    {
+      "slug": "sunshine-crop-cami",
+      "name": "Sunshine Crop Cami",
+      "category": "top",
+      "colour": "yellow",
+      "occasion": "casual",
+      "price": 699,
+      "image": "garments/sunshine-crop-cami.jpg",
+      "source": "OOTDiffusion demo (levihsu/OOTDiffusion on Hugging Face)",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    {
+      "slug": "poppy-off-shoulder-top",
+      "name": "Poppy Off-Shoulder Top",
+      "category": "top",
+      "colour": "red",
+      "occasion": "party",
+      "price": 1299,
+      "image": "garments/poppy-off-shoulder-top.jpg",
+      "source": "OOTDiffusion demo (levihsu/OOTDiffusion on Hugging Face)",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    {
+      "slug": "tiered-ruffle-shirt",
+      "name": "Tiered Ruffle Shirt",
+      "category": "top",
+      "colour": "pink",
+      "occasion": "party",
+      "price": 1699,
+      "image": "garments/tiered-ruffle-shirt.jpg",
+      "source": "OOTDiffusion demo (levihsu/OOTDiffusion on Hugging Face)",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    {
+      "slug": "corset-belt-blouse",
+      "name": "Corset-Belt Blouse",
+      "category": "top",
+      "colour": "white",
+      "occasion": "work",
+      "price": 1999,
+      "image": "garments/corset-belt-blouse.jpg",
+      "source": "OOTDiffusion demo (levihsu/OOTDiffusion on Hugging Face)",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    {
+      "slug": "blush-chiffon-blouse",
+      "name": "Blush Chiffon Blouse",
+      "category": "top",
+      "colour": "pink",
+      "occasion": "work",
+      "price": 1499,
+      "image": "garments/blush-chiffon-blouse.jpg",
+      "source": "OOTDiffusion demo (levihsu/OOTDiffusion on Hugging Face)",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    {
+      "slug": "cold-shoulder-top",
+      "name": "Cold-Shoulder Top",
+      "category": "top",
+      "colour": "navy",
+      "occasion": "casual",
+      "price": 1099,
+      "image": "garments/cold-shoulder-top.jpg",
+      "source": "OOTDiffusion demo (levihsu/OOTDiffusion on Hugging Face)",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    {
+      "slug": "mountain-print-tee",
+      "name": "Mountain Print Tee",
+      "category": "top",
+      "colour": "navy",
+      "occasion": "casual",
+      "price": 899,
+      "image": "garments/mountain-print-tee.jpg",
+      "source": "OOTDiffusion demo (levihsu/OOTDiffusion on Hugging Face)",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    {
+      "slug": "contrast-trim-cardigan",
+      "name": "Contrast-Trim Cardigan",
+      "category": "top",
+      "colour": "grey",
+      "occasion": "work",
+      "price": 2199,
+      "image": "garments/contrast-trim-cardigan.jpg",
+      "source": "CatVTON demo (zhengchong/CatVTON on Hugging Face)",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    {
+      "slug": "eyelet-crop-top",
+      "name": "Eyelet Crop Top",
+      "category": "top",
+      "colour": "navy",
+      "occasion": "casual",
+      "price": 999,
+      "image": "garments/eyelet-crop-top.jpg",
+      "source": "FASHN VTON v1.5 demo (fashn-ai/fashn-vton-1.5 on Hugging Face)",
+      "license": "Apache-2.0"
+    },
+    {
+      "slug": "wave-stripe-trousers",
+      "name": "Wave-Stripe Trousers",
+      "category": "bottom",
+      "colour": "pink",
+      "occasion": "party",
+      "price": 1899,
+      "image": "garments/wave-stripe-trousers.jpg",
+      "source": "OOTDiffusion demo (levihsu/OOTDiffusion on Hugging Face)",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    {
+      "slug": "paisley-jogger-trousers",
+      "name": "Paisley Jogger Trousers",
+      "category": "bottom",
+      "colour": "brown",
+      "occasion": "casual",
+      "price": 1599,
+      "image": "garments/paisley-jogger-trousers.jpg",
+      "source": "OOTDiffusion demo (levihsu/OOTDiffusion on Hugging Face)",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    {
+      "slug": "botanical-wide-leg-trousers",
+      "name": "Botanical Wide-Leg Trousers",
+      "category": "bottom",
+      "colour": "green",
+      "occasion": "party",
+      "price": 1999,
+      "image": "garments/botanical-wide-leg-trousers.jpg",
+      "source": "OOTDiffusion demo (levihsu/OOTDiffusion on Hugging Face)",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    {
+      "slug": "monochrome-print-trousers",
+      "name": "Monochrome Print Trousers",
+      "category": "bottom",
+      "colour": "black",
+      "occasion": "work",
+      "price": 1799,
+      "image": "garments/monochrome-print-trousers.jpg",
+      "source": "OOTDiffusion demo (levihsu/OOTDiffusion on Hugging Face)",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    {
+      "slug": "distressed-patch-jeans",
+      "name": "Distressed Patch Jeans",
+      "category": "bottom",
+      "colour": "blue",
+      "occasion": "casual",
+      "price": 2299,
+      "image": "garments/distressed-patch-jeans.jpg",
+      "source": "OOTDiffusion demo (levihsu/OOTDiffusion on Hugging Face)",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    {
+      "slug": "dusty-pink-jeans",
+      "name": "Dusty Pink Jeans",
+      "category": "bottom",
+      "colour": "pink",
+      "occasion": "casual",
+      "price": 1699,
+      "image": "garments/dusty-pink-jeans.jpg",
+      "source": "OOTDiffusion demo (levihsu/OOTDiffusion on Hugging Face)",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    {
+      "slug": "cream-straight-chinos",
+      "name": "Cream Straight Chinos",
+      "category": "bottom",
+      "colour": "beige",
+      "occasion": "work",
+      "price": 1499,
+      "image": "garments/cream-straight-chinos.jpg",
+      "source": "OOTDiffusion demo (levihsu/OOTDiffusion on Hugging Face)",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    {
+      "slug": "tiered-ruffle-skirt",
+      "name": "Tiered Ruffle Skirt",
+      "category": "bottom",
+      "colour": "white",
+      "occasion": "party",
+      "price": 1299,
+      "image": "garments/tiered-ruffle-skirt.jpg",
+      "source": "FASHN VTON v1.5 demo (fashn-ai/fashn-vton-1.5 on Hugging Face)",
+      "license": "Apache-2.0"
+    },
+    {
+      "slug": "camellia-crochet-dress",
+      "name": "Camellia Crochet Dress",
+      "category": "dress",
+      "colour": "red",
+      "occasion": "party",
+      "price": 3499,
+      "image": "garments/camellia-crochet-dress.jpg",
+      "source": "CatVTON demo (zhengchong/CatVTON on Hugging Face)",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    {
+      "slug": "lime-draped-mini-dress",
+      "name": "Lime Draped Mini Dress",
+      "category": "dress",
+      "colour": "green",
+      "occasion": "party",
+      "price": 2999,
+      "image": "garments/lime-draped-mini-dress.jpg",
+      "source": "CatVTON demo (zhengchong/CatVTON on Hugging Face)",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    {
+      "slug": "cream-knit-polo-dress",
+      "name": "Cream Knit Polo Dress",
+      "category": "dress",
+      "colour": "beige",
+      "occasion": "work",
+      "price": 3299,
+      "image": "garments/cream-knit-polo-dress.jpg",
+      "source": "CatVTON demo (zhengchong/CatVTON on Hugging Face)",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    {
+      "slug": "chevron-knit-dress",
+      "name": "Chevron Knit Dress",
+      "category": "dress",
+      "colour": "white",
+      "occasion": "casual",
+      "price": 2499,
+      "image": "garments/chevron-knit-dress.jpg",
+      "source": "CatVTON demo (zhengchong/CatVTON on Hugging Face)",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    {
+      "slug": "sunset-print-maxi",
+      "name": "Sunset Print Maxi",
+      "category": "dress",
+      "colour": "orange",
+      "occasion": "party",
+      "price": 3999,
+      "image": "garments/sunset-print-maxi.jpg",
+      "source": "OOTDiffusion demo (levihsu/OOTDiffusion on Hugging Face)",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    {
+      "slug": "blue-blossom-midi",
+      "name": "Blue Blossom Midi",
+      "category": "dress",
+      "colour": "blue",
+      "occasion": "casual",
+      "price": 2299,
+      "image": "garments/blue-blossom-midi.jpg",
+      "source": "OOTDiffusion demo (levihsu/OOTDiffusion on Hugging Face)",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    {
+      "slug": "folk-print-mini-dress",
+      "name": "Folk Print Mini Dress",
+      "category": "dress",
+      "colour": "green",
+      "occasion": "casual",
+      "price": 1999,
+      "image": "garments/folk-print-mini-dress.jpg",
+      "source": "OOTDiffusion demo (levihsu/OOTDiffusion on Hugging Face)",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    {
+      "slug": "marigold-print-dress",
+      "name": "Marigold Print Dress",
+      "category": "dress",
+      "colour": "orange",
+      "occasion": "party",
+      "price": 2799,
+      "image": "garments/marigold-print-dress.jpg",
+      "source": "OOTDiffusion demo (levihsu/OOTDiffusion on Hugging Face)",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    {
+      "slug": "abstract-shift-dress",
+      "name": "Abstract Shift Dress",
+      "category": "dress",
+      "colour": "red",
+      "occasion": "work",
+      "price": 2599,
+      "image": "garments/abstract-shift-dress.jpg",
+      "source": "OOTDiffusion demo (levihsu/OOTDiffusion on Hugging Face)",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    {
+      "slug": "emerald-tulle-gown",
+      "name": "Emerald Tulle Gown",
+      "category": "dress",
+      "colour": "green",
+      "occasion": "party",
+      "price": 4999,
+      "image": "garments/emerald-tulle-gown.jpg",
+      "source": "OOTDiffusion demo (levihsu/OOTDiffusion on Hugging Face)",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    {
+      "slug": "check-puff-sleeve-maxi",
+      "name": "Check Puff-Sleeve Maxi",
+      "category": "dress",
+      "colour": "brown",
+      "occasion": "work",
+      "price": 2899,
+      "image": "garments/check-puff-sleeve-maxi.jpg",
+      "source": "OOTDiffusion demo (levihsu/OOTDiffusion on Hugging Face)",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    {
+      "slug": "black-lace-sheath",
+      "name": "Black Lace Sheath",
+      "category": "dress",
+      "colour": "black",
+      "occasion": "party",
+      "price": 2699,
+      "image": "garments/black-lace-sheath.jpg",
+      "source": "OOTDiffusion demo (levihsu/OOTDiffusion on Hugging Face)",
+      "license": "CC BY-NC-SA 4.0"
+    }
+  ]
+}

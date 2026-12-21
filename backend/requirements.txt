@@ -1,0 +1,10 @@
+fastapi==0.115.*
+uvicorn[standard]==0.32.*
+pydantic-settings==2.*
+sqlmodel==0.0.22
+python-multipart==0.0.*
+pillow==11.*
+gradio_client==1.*
+# testing
+pytest==8.*
+httpx==0.28.*

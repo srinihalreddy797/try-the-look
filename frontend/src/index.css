@@ -1,0 +1,17 @@
+@import "tailwindcss";
+
+/* Design tokens: a calm, fashion-magazine palette. */
+@theme {
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+
+  --color-paper: #f7f3ee;   /* page background, warm off-white */
+  --color-ink: #1c1917;     /* main text */
+  --color-muted: #78716c;   /* secondary text */
+  --color-line: #e7e0d8;    /* borders */
+  --color-accent: #9a3412;  /* rust, used sparingly */
+}
+
+body {
+  @apply bg-paper text-ink font-sans antialiased;
+}
