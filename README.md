@@ -4,6 +4,11 @@ An interactive fashion lookbook with AI virtual try-on.
 College mini project, GRIET (AI&ML dept).
 Team: Karra Srinihal Reddy, P. Akhil, G. Rohith. Guide: Mr. Anil Kumar.
 
+## Documentation
+Report material is in [docs/](docs/): [report notes](docs/report-notes.md),
+[architecture & diagrams](docs/architecture.md), [AI model comparison](docs/comparison/README.md),
+[screenshots](docs/screenshots/) and [image credits](docs/image-credits.md).
+
 ## Project structure
 ```
 trythelook/
@@ -139,4 +144,4 @@ Tip: use `mock` while working on pages, and `hf_space` for demos, to save free G
 - [x] Phase 5: real AI try-on via Hugging Face
 - [x] Phase 6: saved looks and compare
 - [x] Phase 7: polish
-- [ ] Phase 8: docs for the report
+- [x] Phase 8: docs for the report

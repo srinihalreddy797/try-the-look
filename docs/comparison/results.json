@@ -1,0 +1,52 @@
+{
+  "1-cami|FASHN VTON v1.5": {
+    "ok": true,
+    "seconds": 37.0,
+    "size": [
+      576,
+      768
+    ],
+    "source": "app cache (same inputs, run earlier in the app)"
+  },
+  "1-cami|IDM-VTON": {
+    "ok": true,
+    "seconds": 38.7,
+    "size": [
+      768,
+      1024
+    ]
+  },
+  "2-polo|FASHN VTON v1.5": {
+    "ok": true,
+    "seconds": 29.9,
+    "size": [
+      576,
+      768
+    ],
+    "source": "app cache (same inputs, run earlier in the app)"
+  },
+  "2-polo|IDM-VTON": {
+    "ok": true,
+    "seconds": 28.7,
+    "size": [
+      768,
+      1024
+    ]
+  },
+  "3-blouse|FASHN VTON v1.5": {
+    "ok": false,
+    "error": "The free AI GPU quota is used up for now. Add HF_TOKEN in .env for more, or try again later."
+  },
+  "3-blouse|IDM-VTON": {
+    "ok": false,
+    "error": "The free AI GPU quota is used up for now. Add HF_TOKEN in .env for more, or try again later."
+  },
+  "4-stripes|FASHN VTON v1.5": {
+    "ok": false,
+    "error": "The free AI GPU quota is used up for now. Add HF_TOKEN in .env for more, or try again later."
+  },
+  "4-stripes|IDM-VTON": {
+    "ok": false,
+    "error": "The free AI GPU quota is used up for now. Add HF_TOKEN in .env for more, or try again later."
+  }
+}
