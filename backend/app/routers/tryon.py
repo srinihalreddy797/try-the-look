@@ -81,18 +81,16 @@ def person_hash(session: Session, person: PersonRef) -> str:
     return file_hash(settings.media_dir / model.image_path)
 
 
-def find_or_create_job(
-    session: Session, person: PersonRef, garment: Garment, input_key: str, base: TryOnJob | None = None
-) -> tuple[TryOnJob, bool]:
-    """Return (job, created). input_key fingerprints the photo going in: the person's photo,
-    or for a later Mix & Match step, the cache key of the step before (same chain → same key)."""
-    provider_name = provider_label()
+def step_cache_key(garment: Garment, input_key: str) -> str:
+    """Fingerprint of one try-on step: the photo going in + the garment + the AI engine."""
     garment_hash = file_hash(settings.media_dir / garment.image_path)
-    cache_key = hashlib.sha256(f"{input_key}:{garment_hash}:{garment.category}:{provider_name}".encode()).hexdigest()
+    return hashlib.sha256(f"{input_key}:{garment_hash}:{garment.category}:{provider_label()}".encode()).hexdigest()
 
-    # Reuse a finished or in-progress job for exactly the same inputs. Only for the same owner,
-    # so one user's photo is never linked to another user's job.
-    existing = session.exec(
+
+def find_job(session: Session, person: PersonRef, cache_key: str, base: TryOnJob | None) -> TryOnJob | None:
+    """An existing finished or in-progress job for exactly these inputs. Only for the same owner,
+    so one user's photo is never linked to another user's job."""
+    candidates = session.exec(
         select(TryOnJob).where(
             TryOnJob.cache_key == cache_key,
             TryOnJob.status != "failed",
@@ -100,13 +98,24 @@ def find_or_create_job(
             TryOnJob.model_id == person.model_id,
             TryOnJob.base_job_id == (base.id if base else None),
         )
-    ).first()
+    ).all()
+    # Never reuse a job that got stuck; a fresh one will be created instead.
+    return next((j for j in candidates if expire_if_stuck(session, j).status != "failed"), None)
+
+
+def find_or_create_job(
+    session: Session, person: PersonRef, garment: Garment, input_key: str, base: TryOnJob | None = None
+) -> tuple[TryOnJob, bool]:
+    """Return (job, created). input_key fingerprints the photo going in: the person's photo,
+    or for a later Mix & Match step, the cache key of the step before (same chain → same key)."""
+    cache_key = step_cache_key(garment, input_key)
+    existing = find_job(session, person, cache_key, base)
     if existing:
         return existing, False
 
     job = TryOnJob(
         upload_id=person.upload_id, model_id=person.model_id, garment_id=garment.id,
-        base_job_id=base.id if base else None, provider=provider_name, cache_key=cache_key,
+        base_job_id=base.id if base else None, provider=provider_label(), cache_key=cache_key,
     )
     session.add(job)
     session.commit()
@@ -129,7 +138,7 @@ def get_job(job_id: str, session: Session = Depends(get_session)) -> dict:
     job = session.get(TryOnJob, job_id)
     if not job:
         raise HTTPException(404, "Try-on job not found")
-    return job_out(job)
+    return job_out(expire_if_stuck(session, job))
 
 
 @router.get("/{job_id}/result")
@@ -166,7 +175,7 @@ def run_job(job_id: str, engine: Engine) -> None:
             result = get_provider().run(person_image_path(session, job), settings.media_dir / garment.image_path, garment.category)
             job.result_path = f"results/{job.id}.jpg"
             save_jpeg(result, settings.media_dir / job.result_path)
-            job.status = "done"
+            job.status, job.error = "done", None
         except TryOnError as exc:
             job.status, job.error = "failed", str(exc)
         except Exception:  # noqa: BLE001 — never leave a job stuck in "running"
@@ -197,9 +206,15 @@ def wait_for(session: Session, job_id: str, timeout_s: float = 600) -> TryOnJob:
         time.sleep(0.5)
 
 
-def fail_interrupted_jobs(engine: Engine) -> None:
-    """On startup: jobs left queued/running by a server restart will never finish, so mark them failed."""
-    with Session(engine) as session:
-        for job in session.exec(select(TryOnJob).where(TryOnJob.status.in_(ACTIVE))).all():
-            job.status, job.error = "failed", "The server restarted before this finished. Please try again."
-        session.commit()
+def expire_if_stuck(session: Session, job: TryOnJob) -> TryOnJob:
+    """A job still "queued"/"running" long after the time limit was lost (e.g. the server stopped
+    mid-way), so mark it failed. Checking the job's age is safe even when several programs share
+    the database (the web server and the pregenerate script), unlike a sweep at startup."""
+    if job.status in ACTIVE:
+        created = job.created_at if job.created_at.tzinfo else job.created_at.replace(tzinfo=timezone.utc)
+        age = (datetime.now(timezone.utc) - created).total_seconds()
+        if age > settings.tryon_timeout_seconds * 2 + 120:  # chains can wait for an earlier step
+            job.status, job.error = "failed", "This try-on was interrupted. Please try again."
+            job.finished_at = datetime.now(timezone.utc)
+            session.commit()
+    return job

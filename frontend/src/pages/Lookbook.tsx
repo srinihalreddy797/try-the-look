@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import GarmentCard from '../components/GarmentCard'
 import { formatPrice, getFilterOptions, getGarments, type FilterOptions, type Garment } from '../lib/api'
+import { usePageTitle } from '../lib/usePageTitle'
 
 // Swatch colours for the colour filter. Names match the `colour` values in the catalogue.
 const SWATCH: Record<string, string> = {
@@ -16,6 +17,7 @@ const CATEGORY_LABEL: Record<string, string> = { '': 'All', top: 'Tops', bottom:
 export default function Lookbook() {
   // Filters live in the URL (?category=top&colour=red) so a filtered view can be bookmarked or shared.
   const [params, setParams] = useSearchParams()
+  usePageTitle('Lookbook')
   const filters = {
     category: params.get('category') ?? '',
     colour: params.get('colour') ?? '',

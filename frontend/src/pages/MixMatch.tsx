@@ -6,6 +6,7 @@ import {
   engineName, formatPrice, getGarment, getJob, getModels, isRealAI, startMix,
   type Garment, type MixStep, type ModelPhoto,
 } from '../lib/api'
+import { usePageTitle } from '../lib/usePageTitle'
 
 const POLL_MS = 1200
 const STEP_LABEL: Record<string, string> = { top: 'the top', bottom: 'the bottom', dress: 'the dress' }
@@ -13,6 +14,7 @@ const STEP_LABEL: Record<string, string> = { top: 'the top', bottom: 'the bottom
 export default function MixMatch() {
   // The outfit lives in the URL (?model=3&top=5&bottom=24) so a look can be bookmarked or shared.
   const [params, setParams] = useSearchParams()
+  usePageTitle('Mix & Match')
   const modelId = Number(params.get('model')) || null
   const topId = Number(params.get('top')) || null
   const bottomId = Number(params.get('bottom')) || null

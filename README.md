@@ -48,6 +48,18 @@ npm run dev
 Open http://localhost:5173. The home page shows a green dot when it can reach the backend.
 The API docs are at http://localhost:8000/docs.
 
+## Demo day checklist
+1. **The day before:** with `TRYON_PROVIDER=hf_space`, run `python -m seed.pregenerate` in `backend/`.
+   It generates the 8 featured looks in `seed/featured.json` with the real AI (≈1 min each) and skips
+   ones already done. Run it again if some fail (free GPU quota); adding `HF_TOKEN` helps.
+2. Start the backend and frontend, open http://localhost:5173, and check the home page shows
+   **Featured looks** and a green "Backend connected" dot.
+3. Good demo path: **Home → Featured look → Mix & Match** (instant, cached) → change only the bottom
+   (only step 2 runs, ~40 s) → **♡ Save** → **Saved → Compare** → **Lookbook → filters → Try on** with a
+   full-body photo → **Delete my photo**.
+4. No internet or GPU at the venue? Set `TRYON_PROVIDER=mock` and restart the backend: everything still
+   works, with pasted-on "MOCK" results. (Featured looks only show for the engine that made them.)
+
 ## Tests
 ```bash
 cd backend
@@ -126,5 +138,5 @@ Tip: use `mock` while working on pages, and `hf_space` for demos, to save free G
 - [x] Phase 4: Mix & Match
 - [x] Phase 5: real AI try-on via Hugging Face
 - [x] Phase 6: saved looks and compare
-- [ ] Phase 7: polish
+- [x] Phase 7: polish
 - [ ] Phase 8: docs for the report

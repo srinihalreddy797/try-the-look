@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import SaveLookButton from '../components/SaveLookButton'
 import { engineName, getGarment, getJob, getModels, formatPrice, isRealAI, type Garment, type TryOnJob } from '../lib/api'
+import { usePageTitle } from '../lib/usePageTitle'
 
 const POLL_MS = 1200
 
@@ -11,6 +12,7 @@ export default function TryOnResult() {
   const [garment, setGarment] = useState<Garment | null>(null)
   const [personUrl, setPersonUrl] = useState<string | null>(null)
   const [notFound, setNotFound] = useState(false)
+  usePageTitle(garment ? `${garment.name} try-on` : 'Try-on')
   const [seconds, setSeconds] = useState(0)
 
   // Poll the job until it is done or failed. The backend does the slow work in the background.

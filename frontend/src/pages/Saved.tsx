@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { deleteLook, formatPrice, listLooks, lookLink, type Look } from '../lib/api'
+import { usePageTitle } from '../lib/usePageTitle'
 
 const MAX_COMPARE = 3
 
@@ -11,6 +12,7 @@ export default function Saved() {
   const [params, setParams] = useSearchParams()
   const compare = (params.get('compare') ?? '').split(',').filter(Boolean)
   const comparing = params.get('view') === 'compare'
+  usePageTitle(comparing ? 'Compare looks' : 'Saved looks')
 
   useEffect(() => {
     listLooks().then(setLooks).catch(() => setError(true))
@@ -71,7 +73,7 @@ export default function Saved() {
         <div className="py-20 text-center">
           <p className="font-display text-3xl">No saved looks yet</p>
           <p className="mt-2 text-muted">Create a look and tap ♡ Save look to keep it here.</p>
-          <div className="mt-6 flex justify-center gap-3">
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link to="/mix" className="bg-ink text-paper px-6 py-3 text-sm uppercase tracking-widest">Mix &amp; Match</Link>
             <Link to="/try-on" className="border border-ink px-6 py-3 text-sm uppercase tracking-widest">Try on yourself</Link>
           </div>

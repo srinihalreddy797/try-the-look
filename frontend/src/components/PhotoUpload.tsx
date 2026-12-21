@@ -38,7 +38,7 @@ export default function PhotoUpload({ onUploaded, realAI }: Props) {
         onDragLeave={() => setDragging(false)}
         onDrop={onDrop}
         disabled={busy}
-        className={`w-full aspect-[3/4] max-h-[28rem] border border-dashed flex flex-col items-center justify-center gap-3 px-6 text-center transition-colors ${
+        className={`w-full aspect-[4/3] sm:aspect-[3/4] max-h-[28rem] border border-dashed flex flex-col items-center justify-center gap-3 px-6 text-center transition-colors ${
           dragging ? 'border-ink bg-line/60' : 'border-muted/50 hover:border-ink hover:bg-line/30'
         }`}
       >

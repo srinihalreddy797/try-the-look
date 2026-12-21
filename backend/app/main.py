@@ -9,19 +9,18 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from app.config import settings
-from app.db import create_db_and_tables, engine
+from app.db import create_db_and_tables
 from app.tryon import provider_label
-from app.routers import garments, looks, mix, model_photos, tryon, uploads
+from app.routers import featured, garments, looks, mix, model_photos, tryon, uploads
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     create_db_and_tables()  # make sure the tables exist when the server starts
-    tryon.fail_interrupted_jobs(engine)
     yield
 
 
-app = FastAPI(title="TryTheLook API", version="0.6.0", lifespan=lifespan)
+app = FastAPI(title="TryTheLook API", version="0.7.0", lifespan=lifespan)
 
 # Allow the React dev server to call this API from the browser.
 app.add_middleware(
@@ -37,6 +36,7 @@ app.include_router(uploads.router)
 app.include_router(tryon.router)
 app.include_router(mix.router)
 app.include_router(looks.router)
+app.include_router(featured.router)
 
 # Serve catalogue images publicly. User uploads and try-on results are NOT mounted here:
 # they are only reachable through /api/uploads/{id} and /api/tryon/{id} with their secret ids.

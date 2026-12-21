@@ -167,8 +167,28 @@ export const deleteLook = (id: string) => send<void>(`/api/looks/${id}`, { metho
 /** Where to reopen a look: Mix & Match for our models, the result page for the user's own photo. */
 export function lookLink(look: Look): string {
   if (look.person.kind === 'upload') return `/try-on/${look.job.id}`
-  const p = new URLSearchParams({ model: String(look.person.id), show: '1' })
-  for (const g of look.garments) p.set(g.category, String(g.id))
-  if (look.garments.some((g) => g.category === 'dress')) p.set('mode', 'dress')
+  return mixLink(Number(look.person.id), look.garments)
+}
+
+// ---------- Phase 7: featured looks ----------
+
+export type FeaturedLook = {
+  title: string
+  job_id: string
+  result_url: string
+  model: { id: number; name: string }
+  garments: { id: number; name: string; category: Garment['category']; price: number; image_url: string }[]
+  total_price: number
+}
+
+export const getFeatured = () => get<FeaturedLook[]>('/api/featured')
+
+/** Link that opens Mix & Match with this outfit and shows it straight away (it's cached). */
+export function mixLink(modelId: number | null, garments: { id: number; category: string }[], show = true) {
+  const p = new URLSearchParams()
+  if (modelId) p.set('model', String(modelId))
+  for (const g of garments) p.set(g.category, String(g.id))
+  if (garments.some((g) => g.category === 'dress')) p.set('mode', 'dress')
+  if (show) p.set('show', '1')
   return `/mix?${p}`
 }

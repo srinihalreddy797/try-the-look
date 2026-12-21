@@ -75,3 +75,34 @@ def test_deleting_photo_deletes_its_results(client, test_settings):
     client.delete(f"/api/uploads/{photo['id']}")
     assert client.get(f"/api/tryon/{job['id']}").status_code == 404
     assert list((test_settings / "results").iterdir()) == []
+
+
+def test_stuck_job_is_failed_and_not_reused(client, session):
+    """A job left "running" long ago (e.g. the server stopped) is reported as failed, and asking
+    again creates a fresh job instead of waiting on the stuck one forever."""
+    from datetime import datetime, timedelta, timezone
+
+    from app.models import TryOnJob
+
+    model_id, garment_id = first_id(client, "/api/models"), first_id(client, "/api/garments")
+    job = start(client, model_id=model_id, garment_id=garment_id).json()
+    stuck = session.get(TryOnJob, job["id"])
+    stuck.status = "running"
+    stuck.created_at = datetime.now(timezone.utc) - timedelta(hours=2)
+    session.commit()
+
+    polled = client.get(f"/api/tryon/{job['id']}").json()
+    assert polled["status"] == "failed" and "interrupted" in polled["error"]
+
+    fresh = start(client, model_id=model_id, garment_id=garment_id).json()
+    assert fresh["id"] != job["id"] and fresh["cached"] is False
+
+
+def test_recent_running_job_is_left_alone(client, session):
+    from app.models import TryOnJob
+
+    job = start(client, model_id=first_id(client, "/api/models"), garment_id=first_id(client, "/api/garments")).json()
+    running = session.get(TryOnJob, job["id"])
+    running.status = "running"  # e.g. another program (pregenerate) is working on it right now
+    session.commit()
+    assert client.get(f"/api/tryon/{job['id']}").json()["status"] == "running"

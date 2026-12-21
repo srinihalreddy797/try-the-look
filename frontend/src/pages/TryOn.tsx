@@ -6,12 +6,14 @@ import {
   deleteUpload, formatPrice, getGarment, getHealth, getModels, isRealAI, savedPhoto, startTryOn,
   type Garment, type ModelPhoto, type UploadedPhoto,
 } from '../lib/api'
+import { usePageTitle } from '../lib/usePageTitle'
 
 // The person can be the user's own photo or one of our models (handy for demos).
 type Person = { kind: 'upload'; photo: UploadedPhoto } | { kind: 'model'; model: ModelPhoto }
 
 export default function TryOn() {
   const navigate = useNavigate()
+  usePageTitle('Try on yourself')
   const [params] = useSearchParams()
   const [person, setPerson] = useState<Person | null>(() => {
     const p = savedPhoto.get()
