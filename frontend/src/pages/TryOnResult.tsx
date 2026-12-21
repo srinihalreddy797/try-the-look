@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import SaveLookButton from '../components/SaveLookButton'
 import { engineName, getGarment, getJob, getModels, formatPrice, isRealAI, type Garment, type TryOnJob } from '../lib/api'
 
 const POLL_MS = 1200
@@ -68,7 +69,10 @@ export default function TryOnResult() {
           <h1 className="font-display text-5xl mt-2">{garment?.name ?? 'Try-on'}</h1>
           {garment && <p className="text-muted mt-1">{formatPrice(garment.price)}</p>}
         </div>
-        <Link to="/try-on" className="border border-ink px-6 py-3 text-sm uppercase tracking-widest">Try another piece</Link>
+        <div className="flex flex-wrap items-center gap-3">
+          {job?.status === 'done' && <SaveLookButton jobId={job.id} />}
+          <Link to="/try-on" className="border border-ink px-6 py-3 text-sm uppercase tracking-widest">Try another piece</Link>
+        </div>
       </header>
 
       <div className="grid gap-6 md:grid-cols-[1fr_1fr_1.4fr] items-start">

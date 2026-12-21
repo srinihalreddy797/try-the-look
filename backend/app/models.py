@@ -70,3 +70,18 @@ class TryOnJob(SQLModel, table=True):
     error: str | None = None
     created_at: datetime = Field(default_factory=now)
     finished_at: datetime | None = None
+
+
+class Look(SQLModel, table=True):
+    """A saved look: a finished try-on result someone liked.
+
+    There are no logins yet, so `owner` is a random secret id the browser creates on its first
+    visit and sends in the X-Owner-Id header. Only that browser can list or delete its looks.
+    The pieces in the look are not stored again: they are read from the job chain (job_id and
+    the steps before it), so there is one source of truth.
+    """
+
+    id: str = Field(default_factory=new_id, primary_key=True)
+    owner: str = Field(index=True)
+    job_id: str = Field(foreign_key="tryonjob.id", index=True)
+    created_at: datetime = Field(default_factory=now)

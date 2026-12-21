@@ -132,3 +132,43 @@ export function startMix(body: {
 export const engineName = (provider: string) => provider.split('/').pop()!.replace('hf_space:', '')
 
 export const isRealAI = (provider: string | undefined) => !!provider && provider !== 'mock'
+
+// ---------- Phase 6: saved looks ----------
+
+export type LookPiece = Pick<Garment, 'id' | 'name' | 'category' | 'colour' | 'occasion' | 'price' | 'image_url'>
+export type Look = {
+  id: string
+  name: string
+  created_at: string
+  job: TryOnJob
+  person: { kind: 'model' | 'upload'; id: number | string; name: string; image_url: string }
+  garments: LookPiece[]
+  total_price: number
+}
+
+/** A random id for this browser, created on first use. It's how the server knows which saved looks are ours. */
+function ownerId(): string {
+  const KEY = 'trythelook.owner'
+  let id = localStorage.getItem(KEY)
+  if (!id) {
+    id = crypto.randomUUID()
+    localStorage.setItem(KEY, id)
+  }
+  return id
+}
+
+const ownerHeaders = () => ({ 'X-Owner-Id': ownerId(), 'Content-Type': 'application/json' })
+
+export const listLooks = () => send<Look[]>('/api/looks', { headers: ownerHeaders() })
+export const saveLook = (jobId: string) =>
+  send<Look>('/api/looks', { method: 'POST', headers: ownerHeaders(), body: JSON.stringify({ job_id: jobId }) })
+export const deleteLook = (id: string) => send<void>(`/api/looks/${id}`, { method: 'DELETE', headers: ownerHeaders() })
+
+/** Where to reopen a look: Mix & Match for our models, the result page for the user's own photo. */
+export function lookLink(look: Look): string {
+  if (look.person.kind === 'upload') return `/try-on/${look.job.id}`
+  const p = new URLSearchParams({ model: String(look.person.id), show: '1' })
+  for (const g of look.garments) p.set(g.category, String(g.id))
+  if (look.garments.some((g) => g.category === 'dress')) p.set('mode', 'dress')
+  return `/mix?${p}`
+}

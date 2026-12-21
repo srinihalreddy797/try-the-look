@@ -69,6 +69,9 @@ pytest
 | `POST /api/tryon` | start a try-on: `{garment_id, upload_id}` or `{garment_id, model_id}` → returns a job id at once |
 | `GET /api/tryon/{job_id}` | job status: `queued` → `running` → `done` / `failed` |
 | `GET /api/tryon/{job_id}/result` | the finished image |
+| `GET /api/looks` | this browser's saved looks, with pieces and total price (needs `X-Owner-Id` header) |
+| `POST /api/looks` | save a finished result: `{job_id}` (saving twice keeps one) |
+| `DELETE /api/looks/{id}` | remove a saved look |
 | `POST /api/mix` | Mix & Match: `{model_id or upload_id, top_id?, bottom_id?}` or `{…, dress_id}` → the steps' job ids |
 
 ### How try-on works
@@ -93,6 +96,12 @@ bottom on step 1's result (a dress is a single step). Each step is cached on its
 the bottom re-runs only step 2. The outfit is stored in the page address
 (e.g. `/mix?model=5&top=13&bottom=28`); add `&show=1` to a link to show the look as soon as it opens.
 
+### Saved looks without logins
+There are no user accounts yet. Each browser makes a random secret id on its first visit
+(stored in `localStorage`) and sends it as the `X-Owner-Id` header. Saved looks belong to that id, so
+each browser only sees its own. The pieces of a look aren't copied: they are read from the job chain,
+so there is one source of truth. Accounts could replace the id later without changing the pages.
+
 **Privacy:** uploaded photos are not in any public folder, are served with `no-store` caching headers,
 and can be deleted from the Try On page at any time.
 
@@ -116,6 +125,6 @@ Tip: use `mock` while working on pages, and `hf_space` for demos, to save free G
 - [x] Phase 3: try-on job system (mock)
 - [x] Phase 4: Mix & Match
 - [x] Phase 5: real AI try-on via Hugging Face
-- [ ] Phase 6: saved looks and compare
+- [x] Phase 6: saved looks and compare
 - [ ] Phase 7: polish
 - [ ] Phase 8: docs for the report

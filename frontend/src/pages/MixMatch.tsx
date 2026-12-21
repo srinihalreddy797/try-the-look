@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import GarmentStrip from '../components/GarmentStrip'
+import SaveLookButton from '../components/SaveLookButton'
 import {
   engineName, formatPrice, getGarment, getJob, getModels, isRealAI, startMix,
   type Garment, type MixStep, type ModelPhoto,
@@ -181,6 +182,11 @@ export default function MixMatch() {
             <span>{model?.name ?? ''}</span>
             {finalStep?.status === 'done' && <span>engine: {engineName(finalStep.provider)}</span>}
           </p>
+          {finalStep?.status === 'done' && (
+            <div className="mt-4">
+              <SaveLookButton jobId={finalStep.id} />
+            </div>
+          )}
         </section>
 
         {/* Outfit builder */}

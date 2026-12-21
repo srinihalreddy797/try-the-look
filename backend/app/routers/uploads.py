@@ -7,7 +7,7 @@ from sqlmodel import Session, select
 from app.config import settings
 from app.db import get_session
 from app.images import InvalidImage, file_hash, load_user_photo, save_jpeg
-from app.models import TryOnJob, Upload
+from app.models import Look, TryOnJob, Upload
 
 router = APIRouter(prefix="/api/uploads", tags=["uploads"])
 
@@ -59,6 +59,8 @@ def delete_upload(upload_id: str, session: Session = Depends(get_session)) -> No
         raise HTTPException(404, "Photo not found")
     jobs = session.exec(select(TryOnJob).where(TryOnJob.upload_id == upload_id)).all()
     for job in jobs:
+        for look in session.exec(select(Look).where(Look.job_id == job.id)).all():
+            session.delete(look)  # saved looks made from this photo go too
         if job.result_path:
             (settings.media_dir / job.result_path).unlink(missing_ok=True)
         session.delete(job)
