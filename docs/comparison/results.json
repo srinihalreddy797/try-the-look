@@ -34,19 +34,35 @@
     ]
   },
   "3-blouse|FASHN VTON v1.5": {
-    "ok": false,
-    "error": "The free AI GPU quota is used up for now. Add HF_TOKEN in .env for more, or try again later."
+    "ok": true,
+    "seconds": 36.6,
+    "size": [
+      576,
+      768
+    ]
   },
   "3-blouse|IDM-VTON": {
-    "ok": false,
-    "error": "The free AI GPU quota is used up for now. Add HF_TOKEN in .env for more, or try again later."
+    "ok": true,
+    "seconds": 36.6,
+    "size": [
+      768,
+      1024
+    ]
   },
   "4-stripes|FASHN VTON v1.5": {
-    "ok": false,
-    "error": "The free AI GPU quota is used up for now. Add HF_TOKEN in .env for more, or try again later."
+    "ok": true,
+    "seconds": 31.3,
+    "size": [
+      576,
+      768
+    ]
   },
   "4-stripes|IDM-VTON": {
-    "ok": false,
-    "error": "The free AI GPU quota is used up for now. Add HF_TOKEN in .env for more, or try again later."
+    "ok": true,
+    "seconds": 37.3,
+    "size": [
+      768,
+      1024
+    ]
   }
 }

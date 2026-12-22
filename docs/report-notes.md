@@ -113,7 +113,10 @@ Covered by two tests.
 
 Result images are 576×768 (FASHN output size).
 
-**Model comparison (FASHN VTON v1.5 vs IDM-VTON):** see [comparison/README.md](comparison/README.md).
+**Model comparison (FASHN VTON v1.5 vs IDM-VTON, 4 tops, same inputs):** FASHN kept small details
+(buttons, collars, colours) better in 3 of 4 cases; IDM-VTON kept a flared-sleeve shape that FASHN
+simplified; both took 29–39 s. FASHN is the default because only it supports bottoms and dresses.
+Details and images: [comparison/README.md](comparison/README.md).
 
 **Observed limitations**
 - When the new garment is close in colour to what the model already wears, the change can be weak
