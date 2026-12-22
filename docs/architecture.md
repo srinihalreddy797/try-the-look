@@ -200,6 +200,6 @@ trythelook/
     app/images.py         upload checks, resizing, EXIF removal
     seed/                 catalogue, sample images, featured looks, pregenerate script
     tools/compare_models  AI model comparison for the report
-    tests/                48 pytest tests
+    tests/                49 pytest tests
   docs/                   this page, diagrams, screenshots, comparison, report notes
 ```

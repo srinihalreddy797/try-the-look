@@ -1,10 +1,63 @@
 [
-  {"title": "Garden Party", "model": "hana", "pieces": ["blue-blossom-midi"]},
-  {"title": "Sunshine Weekend", "model": "mei", "pieces": ["sunshine-crop-cami", "cream-straight-chinos"]},
-  {"title": "Smart Casual", "model": "malik", "pieces": ["colour-block-polo", "cream-straight-chinos"]},
-  {"title": "Evening Green", "model": "amara", "pieces": ["emerald-tulle-gown"]},
-  {"title": "Office Monochrome", "model": "sofia", "pieces": ["blush-chiffon-blouse", "monochrome-print-trousers"]},
-  {"title": "Riviera Stripes", "model": "theo", "pieces": ["breton-stripe-tee", "distressed-patch-jeans"]},
-  {"title": "Layered Neutrals", "model": "kai", "pieces": ["contrast-trim-cardigan", "cream-straight-chinos"]},
-  {"title": "Mountain Weekend", "model": "rohan", "pieces": ["mountain-print-tee"]}
+  {
+    "title": "Garden Party",
+    "model": "hana",
+    "pieces": [
+      "blue-blossom-midi"
+    ]
+  },
+  {
+    "title": "Sunshine Weekend",
+    "model": "mei",
+    "pieces": [
+      "sunshine-crop-cami",
+      "cream-straight-chinos"
+    ]
+  },
+  {
+    "title": "Smart Casual",
+    "model": "malik",
+    "pieces": [
+      "colour-block-polo",
+      "cream-straight-chinos"
+    ]
+  },
+  {
+    "title": "Evening Green",
+    "model": "amara",
+    "pieces": [
+      "emerald-tulle-gown"
+    ]
+  },
+  {
+    "title": "Office Monochrome",
+    "model": "sofia",
+    "pieces": [
+      "blush-chiffon-blouse",
+      "monochrome-print-trousers"
+    ]
+  },
+  {
+    "title": "Riviera Stripes",
+    "model": "theo",
+    "pieces": [
+      "breton-stripe-tee",
+      "distressed-patch-jeans"
+    ]
+  },
+  {
+    "title": "Coastal Neutrals",
+    "model": "kai",
+    "pieces": [
+      "breton-stripe-tee",
+      "cream-straight-chinos"
+    ]
+  },
+  {
+    "title": "Mountain Weekend",
+    "model": "rohan",
+    "pieces": [
+      "mountain-print-tee"
+    ]
+  }
 ]

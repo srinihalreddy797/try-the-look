@@ -11,7 +11,7 @@ from sqlmodel import Session, select
 
 from app.config import settings
 from app.db import create_db_and_tables, engine
-from app.models import Garment, ModelPhoto
+from app.models import Garment, Look, ModelPhoto, TryOnJob
 
 SEED_DIR = Path(__file__).resolve().parent
 
@@ -43,8 +43,37 @@ def run() -> None:
                 "occasion": g["occasion"], "price": g["price"], "image_path": g["image"],
                 "source": g["source"], "license": g["license"],
             })
+        removed = remove_dropped_garments(session, {g["slug"] for g in catalog["garments"]})
         session.commit()
+    if removed:
+        print(f"Removed {len(removed)} garment(s) no longer in the catalogue: {', '.join(removed)}")
     print(f"Seeded {len(catalog['models'])} models and {len(catalog['garments'])} garments.")
+
+
+def remove_dropped_garments(session: Session, keep: set[str]) -> list[str]:
+    """Garments taken out of catalog.json are removed, with every try-on result and saved look
+    that used them, so everyone's database matches the catalogue after re-running the seed."""
+    removed = []
+    for garment in session.exec(select(Garment)).all():
+        if garment.slug in keep:
+            continue
+        for job in session.exec(select(TryOnJob).where(TryOnJob.garment_id == garment.id)).all():
+            delete_job_and_followers(session, job)
+        (settings.media_dir / garment.image_path).unlink(missing_ok=True)
+        session.delete(garment)
+        removed.append(garment.slug)
+    return removed
+
+
+def delete_job_and_followers(session: Session, job: TryOnJob) -> None:
+    """A Mix & Match step built on this job can't exist without it, so it goes too."""
+    for follower in session.exec(select(TryOnJob).where(TryOnJob.base_job_id == job.id)).all():
+        delete_job_and_followers(session, follower)
+    for look in session.exec(select(Look).where(Look.job_id == job.id)).all():
+        session.delete(look)
+    if job.result_path:
+        (settings.media_dir / job.result_path).unlink(missing_ok=True)
+    session.delete(job)
 
 
 def copy_image(relative: str) -> None:

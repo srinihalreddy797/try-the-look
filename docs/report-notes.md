@@ -78,7 +78,7 @@ pieces look together, or how they would look on the shopper.
 
 ## 6. Testing
 
-48 automated backend tests (`cd backend && pytest`), all passing. None need internet or a GPU: they use the
+49 automated backend tests (`cd backend && pytest`), all passing. None need internet or a GPU: they use the
 mock engine or a fake Hugging Face Space.
 
 | Area | Tests | Examples of what is checked |
@@ -89,7 +89,7 @@ mock engine or a fake Hugging Face Space.
 | Mix & Match | 7 | top-then-bottom order; **changing only the bottom reuses step 1**; dress = one step; wrong category rejected |
 | Hugging Face provider | 9 | category mapping; IDM-VTON rejects bottoms; timeout cancels; quota and daily-limit messages; Space unreachable |
 | Saved looks | 6 | save/list/delete; saving twice keeps one; **another browser can't see or delete your looks** |
-| Featured / health | 2 | only generated looks listed; server health |
+| Featured, health, seed | 3 | only generated looks listed; server health; a removed garment takes its results with it |
 
 Manual checks: every page at desktop and phone width (390 px); real AI runs end to end (see §7).
 

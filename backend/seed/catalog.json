@@ -276,14 +276,14 @@
       "license": "CC BY-NC-SA 4.0"
     },
     {
-      "slug": "contrast-trim-cardigan",
-      "name": "Contrast-Trim Cardigan",
+      "slug": "floral-organza-top",
+      "name": "Floral Organza Top",
       "category": "top",
-      "colour": "grey",
-      "occasion": "work",
-      "price": 2199,
-      "image": "garments/contrast-trim-cardigan.jpg",
-      "source": "CatVTON demo (zhengchong/CatVTON on Hugging Face)",
+      "colour": "black",
+      "occasion": "party",
+      "price": 1899,
+      "image": "garments/floral-organza-top.jpg",
+      "source": "OOTDiffusion demo (levihsu/OOTDiffusion on Hugging Face)",
       "license": "CC BY-NC-SA 4.0"
     },
     {

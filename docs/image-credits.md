@@ -6,8 +6,8 @@ academic purposes only** (college mini project), as their licences allow.
 
 | Source | Licence | Used for |
 |---|---|---|
-| [OOTDiffusion demo](https://huggingface.co/spaces/levihsu/OOTDiffusion) | CC BY-NC-SA 4.0 | 6 models, 24 garments |
-| [CatVTON demo](https://huggingface.co/spaces/zhengchong/CatVTON) | CC BY-NC-SA 4.0 | 2 models, 5 garments |
+| [OOTDiffusion demo](https://huggingface.co/spaces/levihsu/OOTDiffusion) | CC BY-NC-SA 4.0 | 6 models, 25 garments |
+| [CatVTON demo](https://huggingface.co/spaces/zhengchong/CatVTON) | CC BY-NC-SA 4.0 | 2 models, 4 garments |
 | [IDM-VTON demo](https://huggingface.co/spaces/yisol/IDM-VTON) | CC BY-NC-SA 4.0 | 10 garments |
 | [FASHN VTON v1.5 demo](https://huggingface.co/spaces/fashn-ai/fashn-vton-1.5) | Apache-2.0 | 2 garments |
 
