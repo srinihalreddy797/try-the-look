@@ -71,7 +71,7 @@ sequenceDiagram
     participant API as FastAPI
     participant DB as SQLite
     participant Job as Background job
-    participant AI as Hugging Face Space
+    participant AI as AI model<br/>(Hugging Face or our own GPU)
 
     User->>Web: Upload a full-body photo
     Web->>API: POST /api/uploads (image file)
@@ -90,7 +90,7 @@ sequenceDiagram
         API->>Job: start in background
         Job->>DB: status = running
         Job->>AI: person photo + garment photo + category
-        AI-->>Job: result image (≈30–60 s)
+        AI-->>Job: result image<br/>(≈30–60 s online, ≈2 min on our GPU)
         Job->>DB: status = done, result path
     end
 
