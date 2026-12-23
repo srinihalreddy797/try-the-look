@@ -7,7 +7,7 @@ and slides are in [diagrams/](diagrams/).
 
 TryTheLook has three parts: a **React website** (what users see), a **FastAPI backend** (rules, data
 and background work), and an **AI try-on model** running either on a free Hugging Face GPU or on our own
-laptop's GPU. (The PNG copy of this diagram does not show the local option yet.)
+laptop's GPU.
 
 ```mermaid
 flowchart TB
@@ -45,7 +45,8 @@ flowchart TB
     TP --> M
     TP --> H
     TP --> L
-    L -- "same computer only" --> LA
+    L -- "images stay on<br/>this computer" --> LA
+    LA -- "result image" --> L
     H -- "person + garment images" --> HF
     HF -- "result image" --> H
     J --> FS
