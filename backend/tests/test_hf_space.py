@@ -1,6 +1,7 @@
 """Tests for the Hugging Face provider with a fake Space: no internet or GPU needed."""
 import concurrent.futures
 
+import httpx
 import pytest
 from PIL import Image
 
@@ -118,3 +119,21 @@ def test_daily_limit_with_token_says_it_resets(monkeypatch, images):
     use_fake(monkeypatch, RuntimeError("You have exceeded your ZeroGPU runs limit. Subscribe to Hugging Face PRO"))
     with pytest.raises(TryOnError, match="resets within 24 hours"):
         HFSpaceProvider("fashn-ai/fashn-vton-1.5", token="hf_test").run(person, garment, "top")
+
+
+def test_slow_internet_during_try_on_is_explained(monkeypatch, images):
+    person, garment, _ = images
+    use_fake(monkeypatch, httpx.WriteTimeout("The write operation timed out"))
+    with pytest.raises(TryOnError, match="offline or too slow"):
+        HFSpaceProvider("fashn-ai/fashn-vton-1.5").run(person, garment, "top")
+
+
+def test_no_internet_when_connecting_is_explained(monkeypatch, images):
+    person, garment, _ = images
+
+    def offline(space, token):
+        raise httpx.ConnectTimeout("timed out")
+
+    monkeypatch.setattr(hf_space, "connect", offline)
+    with pytest.raises(TryOnError, match="offline or too slow"):
+        HFSpaceProvider("fashn-ai/fashn-vton-1.5").run(person, garment, "top")

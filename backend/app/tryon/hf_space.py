@@ -13,9 +13,14 @@ import tempfile
 from functools import lru_cache
 from pathlib import Path
 
+import httpx
 from PIL import Image
 
 from app.tryon.base import TryOnError, TryOnProvider
+
+
+NETWORK_ERROR = ("Couldn't reach the AI service: the internet connection is offline or too slow. "
+                 "Check the connection and try again.")
 
 
 def fashn_call(client, person: Path, garment: Path, category: str):
@@ -77,6 +82,8 @@ class HFSpaceProvider(TryOnProvider):
     def run(self, person_image: Path, garment_image: Path, category: str) -> Image.Image:
         try:
             client = connect(self.space, self.token)
+        except httpx.TransportError as exc:  # no internet, or too slow
+            raise TryOnError(NETWORK_ERROR) from exc
         except Exception as exc:  # Space asleep, broken or unreachable
             raise TryOnError(f"Couldn't reach the AI service ({self.space}). It may be down or starting up; try again in a minute.") from exc
 
@@ -93,6 +100,8 @@ class HFSpaceProvider(TryOnProvider):
 
 
 def friendly_error(exc: Exception, has_token: bool = False) -> str:
+    if isinstance(exc, httpx.TransportError):  # connection failed or timed out while sending/receiving
+        return NETWORK_ERROR
     text = str(exc).lower()
     if "quota" in text or "runs limit" in text or ("gpu" in text and "exceed" in text):
         if has_token:
