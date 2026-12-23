@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import SaveLookButton from '../components/SaveLookButton'
-import { engineName, getGarment, getJob, getModels, formatPrice, isRealAI, type Garment, type TryOnJob } from '../lib/api'
+import { engineName, getGarment, getJob, getModels, formatPrice, isRealAI, waitHint, type Garment, type TryOnJob } from '../lib/api'
 import { usePageTitle } from '../lib/usePageTitle'
 
 const POLL_MS = 1200
@@ -96,7 +96,7 @@ export default function TryOnResult() {
                 <div className="mx-auto size-10 rounded-full border-2 border-line border-t-ink animate-spin" />
                 <p className="mt-4 font-display text-2xl">Dressing you up…</p>
                 <p className="mt-1 text-xs text-muted">{job?.status === 'running' ? 'Generating' : 'In the queue'} · {seconds}s</p>
-                {isRealAI(job?.provider) && <p className="mt-3 text-xs text-muted max-w-56 mx-auto">AI try-on usually takes 30–60 seconds on the free GPU.</p>}
+                {isRealAI(job?.provider) && <p className="mt-3 text-xs text-muted max-w-56 mx-auto">AI try-on usually takes {waitHint(job?.provider)}.</p>}
               </div>
             )}
           </div>

@@ -1,9 +1,9 @@
 import { useRef, useState, type DragEvent } from 'react'
 import { MAX_UPLOAD_MB, uploadPhoto, type UploadedPhoto } from '../lib/api'
 
-type Props = { onUploaded: (photo: UploadedPhoto) => void; realAI?: boolean }
+type Props = { onUploaded: (photo: UploadedPhoto) => void; onlineAI?: boolean }
 
-export default function PhotoUpload({ onUploaded, realAI }: Props) {
+export default function PhotoUpload({ onUploaded, onlineAI }: Props) {
   const input = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -52,7 +52,7 @@ export default function PhotoUpload({ onUploaded, realAI }: Props) {
         <li>· Full body, standing, facing the camera</li>
         <li>· Plain background and good light work best</li>
         <li>· Your photo stays private and you can delete it any time</li>
-        {realAI && <li>· To create the result, your photo is sent to an AI service on Hugging Face</li>}
+        {onlineAI && <li>· To create the result, your photo is sent to an AI service on Hugging Face</li>}
       </ul>
     </div>
   )

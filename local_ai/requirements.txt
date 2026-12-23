@@ -1,0 +1,17 @@
+# Exact versions this was tested with (Python 3.11, Windows).
+# PyTorch and fashn-human-parser are installed separately: see README.md.
+numpy==2.2.6
+pillow==13.0.0
+opencv-python==5.1.0.95
+safetensors==0.8.0
+huggingface_hub==0.36.2
+tqdm==4.70.2
+einops==0.8.2
+onnxruntime==1.32.0
+matplotlib==3.11.2
+transformers==4.57.6
+fastapi==0.168.4
+uvicorn==0.58.0
+python-multipart==0.0.37
+sympy==1.14.0
+networkx==3.6.1

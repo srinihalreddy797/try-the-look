@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import GarmentPicker from '../components/GarmentPicker'
 import PhotoUpload from '../components/PhotoUpload'
 import {
-  deleteUpload, formatPrice, getGarment, getHealth, getModels, isRealAI, savedPhoto, startTryOn,
+  deleteUpload, formatPrice, getGarment, getHealth, getModels, isOnlineAI, savedPhoto, startTryOn,
   type Garment, type ModelPhoto, type UploadedPhoto,
 } from '../lib/api'
 import { usePageTitle } from '../lib/usePageTitle'
@@ -94,7 +94,7 @@ export default function TryOn() {
             </div>
           ) : (
             <>
-              <PhotoUpload onUploaded={handleUploaded} realAI={isRealAI(engine)} />
+              <PhotoUpload onUploaded={handleUploaded} onlineAI={isOnlineAI(engine)} />
               {models.length > 0 && (
                 <div className="mt-6">
                   <p className="text-xs text-muted mb-2">Or try it on one of our models:</p>

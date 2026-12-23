@@ -213,7 +213,7 @@ def expire_if_stuck(session: Session, job: TryOnJob) -> TryOnJob:
     if job.status in ACTIVE:
         created = job.created_at if job.created_at.tzinfo else job.created_at.replace(tzinfo=timezone.utc)
         age = (datetime.now(timezone.utc) - created).total_seconds()
-        if age > settings.tryon_timeout_seconds * 2 + 120:  # chains can wait for an earlier step
+        if age > settings.active_timeout_seconds * 2 + 120:  # chains can wait for an earlier step
             job.status, job.error = "failed", "This try-on was interrupted. Please try again."
             job.finished_at = datetime.now(timezone.utc)
             session.commit()

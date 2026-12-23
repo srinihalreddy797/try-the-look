@@ -14,6 +14,7 @@ Report material is in [docs/](docs/): [report notes](docs/report-notes.md),
 trythelook/
   frontend/   React + Vite + TypeScript + Tailwind (the website)
   backend/    Python FastAPI (the API, database and AI try-on)
+  local_ai/   optional: run the AI on your own NVIDIA graphics card
   docs/       report notes, diagrams, screenshots
 ```
 
@@ -50,19 +51,23 @@ cd frontend
 npm run dev
 ```
 
+**Using the local AI** (`TRYON_PROVIDER=local`)? Start it first: double-click `local_ai/start.bat` and wait for
+"Ready on NVIDIA…". One-time setup is in [local_ai/README.md](local_ai/README.md).
+
 Open http://localhost:5173. The home page shows a green dot when it can reach the backend.
 The API docs are at http://localhost:8000/docs.
 
 ## Demo day checklist
-1. **The day before:** with `TRYON_PROVIDER=hf_space`, run `python -m seed.pregenerate` in `backend/`.
-   It generates the 6 featured looks in `seed/featured.json` with the real AI (≈1 min each) and skips
-   ones already done. Run it again if some fail (free GPU quota); adding `HF_TOKEN` helps.
+1. **The day before:** choose the engine you will demo with (`local` or `hf_space`) and run
+   `python -m seed.pregenerate` in `backend/`. It generates the 6 featured looks in `seed/featured.json`
+   with the real AI (about 20 min in total with `local`) and skips ones already done. If some fail
+   (free online GPU quota), run it again later. With `local`, plug the laptop in and start `local_ai/start.bat` first.
 2. Start the backend and frontend, open http://localhost:5173, and check the home page shows
    **Featured looks** and a green "Backend connected" dot.
 3. Good demo path: **Home → Featured look → Mix & Match** (instant, cached) → change only the bottom
-   (only step 2 runs, ~40 s) → **♡ Save** → **Saved → Compare** → **Lookbook → filters → Try on** with a
+   (only step 2 runs: ~40 s online, ~2 min local) → **♡ Save** → **Saved → Compare** → **Lookbook → filters → Try on** with a
    full-body photo → **Delete my photo**.
-4. No internet or GPU at the venue? Set `TRYON_PROVIDER=mock` and restart the backend: everything still
+4. No internet at the venue? `local` works offline. No GPU either? Set `TRYON_PROVIDER=mock` and restart the backend: everything still
    works, with pasted-on "MOCK" results. (Featured looks only show for the engine that made them.)
 
 ## Tests
@@ -104,6 +109,10 @@ The engine is chosen by `TRYON_PROVIDER` in `.env`:
   `backend/app/tryon/hf_space.py` that maps our inputs to its API. Errors (Space down, GPU quota used up,
   timeout) become a clear message on the result page instead of a crash.
 
+- `local` sends the photos to `local_ai/server.py`, which runs the same FASHN model on this computer's own
+  NVIDIA GPU. About 2 minutes per garment on an RTX 3050 laptop, but no daily limit, no internet, and the
+  photos never leave the computer.
+
 The engine's name is part of the cache key, so results from different AI models are never mixed up.
 Example results are in [docs/screenshots/](docs/screenshots/).
 
@@ -126,13 +135,15 @@ Sample images and their licences: see [docs/image-credits.md](docs/image-credits
 
 ## Configuration
 Settings live in `backend/.env` (copied from `.env.example`, never committed):
-- `TRYON_PROVIDER`: `mock` (instant fake result, for UI work and tests) or `hf_space` (real AI on Hugging Face)
+- `TRYON_PROVIDER`: `mock` (instant fake result, for UI work and tests), `hf_space` (real AI on Hugging Face)
+  or `local` (real AI on this computer's GPU, see [local_ai/README.md](local_ai/README.md))
 - `HF_SPACE_NAME`: which AI model. Supported:
   - `fashn-ai/fashn-vton-1.5`: tops, bottoms and dresses (**recommended**, needed for Mix & Match)
   - `yisol/IDM-VTON`: tops only
 - `HF_TOKEN`: your Hugging Face access token (huggingface.co → Settings → Access Tokens → "Read").
   Optional, but without it the free GPU quota is very small.
 - `TRYON_TIMEOUT_SECONDS`: give up on an AI try-on after this long (default 180)
+- `LOCAL_AI_URL`, `LOCAL_AI_TIMEOUT_SECONDS`: where the local AI runs, and its time limit (default 600)
 
 Tip: use `mock` while working on pages, and `hf_space` for demos, to save free GPU time.
 
@@ -145,3 +156,4 @@ Tip: use `mock` while working on pages, and `hf_space` for demos, to save free G
 - [x] Phase 6: saved looks and compare
 - [x] Phase 7: polish
 - [x] Phase 8: docs for the report
+- [x] Extra: local AI on our own GPU (no daily limit)

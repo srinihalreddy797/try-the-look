@@ -129,9 +129,16 @@ export function startMix(body: {
 // ---------- Phase 5: real AI engine ----------
 
 /** "hf_space:fashn-ai/fashn-vton-1.5" → "fashn-vton-1.5"; "mock" stays "mock". */
-export const engineName = (provider: string) => provider.split('/').pop()!.replace('hf_space:', '')
+export const engineName = (provider: string) => provider.split('/').pop()!.replace(/^(hf_space|local):/, '')
 
 export const isRealAI = (provider: string | undefined) => !!provider && provider !== 'mock'
+
+/** True when photos are sent over the internet to Hugging Face (not the mock or this computer's GPU). */
+export const isOnlineAI = (provider: string | undefined) => !!provider?.startsWith('hf_space')
+
+/** How long one try-on takes, for the waiting screens. */
+export const waitHint = (provider: string | undefined) =>
+  isOnlineAI(provider) ? '30–60 seconds on the free online GPU' : "about 2 minutes on this computer's graphics card"
 
 // ---------- Phase 6: saved looks ----------
 

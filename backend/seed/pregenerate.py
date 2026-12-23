@@ -1,6 +1,6 @@
 """Generate the featured looks in advance, so the demo shows real AI results instantly.
 
-Run from the backend folder (uses the engine set in .env; each AI step takes ~30-60 s):
+Run from the backend folder (uses the engine set in .env; each AI step takes ~30-60 s online, ~2 min on a laptop GPU):
     python -m seed.pregenerate
 
 Safe to run again: finished looks are skipped. If the free GPU quota runs out, run it later

@@ -1,6 +1,7 @@
 """Pick the try-on engine named by the TRYON_PROVIDER setting."""
 from app.config import settings
 from app.tryon.base import TryOnError, TryOnProvider
+from app.tryon.local import LocalProvider
 from app.tryon.mock import MockProvider
 
 __all__ = ["TryOnError", "TryOnProvider", "get_provider", "provider_label"]
@@ -11,6 +12,8 @@ def provider_label() -> str:
     from different AI models are never mixed up (important when comparing models for the report)."""
     if settings.tryon_provider.lower() == "hf_space":
         return f"hf_space:{settings.hf_space_name}"
+    if settings.tryon_provider.lower() == "local":
+        return LocalProvider.name
     return settings.tryon_provider.lower()
 
 
@@ -22,4 +25,6 @@ def get_provider() -> TryOnProvider:
         from app.tryon.hf_space import HFSpaceProvider
 
         return HFSpaceProvider(settings.hf_space_name, settings.hf_token, settings.tryon_timeout_seconds)
-    raise TryOnError(f"Unknown TRYON_PROVIDER '{settings.tryon_provider}'. Use 'mock' or 'hf_space'.")
+    if name == "local":
+        return LocalProvider(settings.local_ai_url, settings.local_ai_timeout_seconds)
+    raise TryOnError(f"Unknown TRYON_PROVIDER '{settings.tryon_provider}'. Use 'mock', 'hf_space' or 'local'.")

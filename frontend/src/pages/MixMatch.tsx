@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import GarmentStrip from '../components/GarmentStrip'
 import SaveLookButton from '../components/SaveLookButton'
 import {
-  engineName, formatPrice, getGarment, getJob, getModels, isRealAI, startMix,
+  engineName, formatPrice, getGarment, getJob, getModels, isRealAI, waitHint, startMix,
   type Garment, type MixStep, type ModelPhoto,
 } from '../lib/api'
 import { usePageTitle } from '../lib/usePageTitle'
@@ -164,7 +164,7 @@ export default function MixMatch() {
                   Step {currentIndex + 1} of {steps.length} · adding {STEP_LABEL[steps[currentIndex]?.category]}
                 </p>
                 {isRealAI(steps[0]?.provider) && (
-                  <p className="text-xs text-muted mt-0.5">Each step takes about 30–60 seconds on the free AI GPU.</p>
+                  <p className="text-xs text-muted mt-0.5">Each step takes {waitHint(steps[0]?.provider)}.</p>
                 )}
                 <div className="mt-2 flex gap-1">
                   {steps.map((s, i) => (

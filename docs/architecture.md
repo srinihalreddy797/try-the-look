@@ -6,7 +6,8 @@ and slides are in [diagrams/](diagrams/).
 ## 1. System overview
 
 TryTheLook has three parts: a **React website** (what users see), a **FastAPI backend** (rules, data
-and background work), and an **AI try-on model** running on a free Hugging Face GPU.
+and background work), and an **AI try-on model** running either on a free Hugging Face GPU or on our own
+laptop's GPU. (The PNG copy of this diagram does not show the local option yet.)
 
 ```mermaid
 flowchart TB
@@ -26,11 +27,13 @@ flowchart TB
         TP[TryOnProvider<br/>interface]
         M[MockProvider<br/>no AI, instant]
         H[HFSpaceProvider<br/>gradio_client]
+        L[LocalProvider<br/>httpx]
     end
 
     DB[(SQLite<br/>SQLModel)]
     FS[/media folder<br/>garments · models<br/>uploads · results/]
     HF[[Hugging Face Space<br/>FASHN VTON v1.5 / IDM-VTON<br/>free ZeroGPU]]
+    LA[[Local AI server<br/>FASHN VTON v1.5<br/>our own NVIDIA GPU]]
 
     U --> FE
     FE -- "JSON over HTTP (/api)" --> R
@@ -41,6 +44,8 @@ flowchart TB
     J --> TP
     TP --> M
     TP --> H
+    TP --> L
+    L -- "same computer only" --> LA
     H -- "person + garment images" --> HF
     HF -- "result image" --> H
     J --> FS
@@ -48,7 +53,7 @@ flowchart TB
 ```
 
 **Why this design**
-- **Background jobs + polling.** AI try-on takes 30–60 s, longer than a web request should wait.
+- **Background jobs + polling.** AI try-on takes 30–60 s online and about 2 min on our laptop, longer than a web request should wait.
   The backend replies at once with a job id; the page asks for its status every ~1 s.
 - **Pluggable AI engine.** Every engine implements one method, `run(person, garment, category) → image`.
   Swapping AI models (or using the instant mock while developing) changes one setting in `.env`.
@@ -120,7 +125,7 @@ stateDiagram-v2
     [*] --> queued: POST /api/tryon or /api/mix
     queued --> running: background job starts
     running --> done: image saved
-    running --> failed: AI error · quota used up · timeout (180 s)
+    running --> failed: AI error · quota used up · timeout (180 s online, 600 s local)
     queued --> failed: stuck far past the time limit<br/>(e.g. server stopped)
     running --> failed: stuck far past the time limit
     done --> [*]
@@ -180,8 +185,9 @@ erDiagram
 | Only real images, max 10 MB | Content check with Pillow (not just the file name), size limit, in browser *and* server |
 | No hidden personal data | Photos are re-encoded, which removes EXIF data such as GPS location |
 | Never public | Uploads are not in any public folder; served only via `/api/uploads/{secret id}` with `Cache-Control: no-store` |
+| Can stay on the computer | With `TRYON_PROVIDER=local` the AI runs on our own GPU, so photos are never sent over the internet |
 | Can be deleted | "Delete my photo" removes the photo, every try-on result made from it, and saved looks built on them |
-| Users are told | When real AI is on, the Try On page says the photo is sent to an AI service on Hugging Face |
+| Users are told | When the online AI is on, the Try On page says the photo is sent to an AI service on Hugging Face |
 | Saved looks are per browser | A random id in the browser (`X-Owner-Id`) owns the looks; other browsers can't list or delete them |
 
 ## 7. Project structure
@@ -196,10 +202,11 @@ trythelook/
     app/main.py           FastAPI app, routers, static files
     app/models.py         database tables
     app/routers/          garments, model_photos, uploads, tryon, mix, looks, featured
-    app/tryon/            base.py (interface), mock.py, hf_space.py (+ adapters per Space)
+    app/tryon/            base.py (interface), mock.py, local.py, hf_space.py (+ adapters per Space)
     app/images.py         upload checks, resizing, EXIF removal
     seed/                 catalogue, sample images, featured looks, pregenerate script
     tools/compare_models  AI model comparison for the report
-    tests/                51 pytest tests
+    tests/                59 pytest tests
+  local_ai/server.py      runs FASHN VTON v1.5 on our own GPU (separate program)
   docs/                   this page, diagrams, screenshots, comparison, report notes
 ```

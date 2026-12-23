@@ -16,7 +16,7 @@ Users browse a catalogue of tops, bottoms and dresses with filters, **mix and ma
 on realistic studio model photos, and upload a full-body photo of themselves to **see a garment on
 their own body**. They can save looks and compare them side by side. The system is built with a React
 frontend and a Python FastAPI backend. Try-on runs as background jobs on pretrained diffusion-based
-try-on models (FASHN VTON v1.5 and IDM-VTON) hosted on free Hugging Face GPUs, behind a pluggable
+try-on models (FASHN VTON v1.5 and IDM-VTON) hosted on free Hugging Face GPUs or run on our own laptop GPU, behind a pluggable
 interface so models can be swapped or compared. Results are cached by a hash of their inputs, so a
 combination is never generated twice, and user photos are handled privately and can be deleted.
 A full outfit (top + bottom) is produced by chaining two try-on steps.
@@ -42,7 +42,7 @@ pieces look together, or how they would look on the shopper.
 | Lookbook | Garment grid with category tabs, colour swatches, occasion and price filters (filters kept in the URL) | `routers/garments.py`, `pages/Lookbook.tsx` |
 | Mix & Match | Model picker + top/bottom or dress; outfit built as a chain of try-on steps | `routers/mix.py`, `pages/MixMatch.tsx` |
 | Try on yourself | Photo upload → garment → background AI job → result with before/after | `routers/uploads.py`, `routers/tryon.py`, `pages/TryOn*.tsx` |
-| Try-on engines | `TryOnProvider` interface; `MockProvider` (no AI) and `HFSpaceProvider` (adapters per Hugging Face Space) | `app/tryon/` |
+| Try-on engines | `TryOnProvider` interface; `MockProvider` (no AI), `HFSpaceProvider` (adapters per Hugging Face Space) and `LocalProvider` (our own GPU) | `app/tryon/`, `local_ai/` |
 | Saved looks & compare | Save results per browser; compare up to 3 looks on price, occasion and pieces | `routers/looks.py`, `pages/Saved.tsx` |
 | Featured looks | Curated outfits generated in advance so the demo is instant | `seed/featured.json`, `seed/pregenerate.py` |
 
@@ -73,13 +73,16 @@ pieces look together, or how they would look on the shopper.
    photos are never in a public folder, deleting a photo deletes all results and saved looks made from it,
    and users are told when their photo is sent to an AI service.
 6. **No logins (yet), but private saved looks.** Each browser creates a random id; saved looks belong to it.
-7. **Robustness.** Timeouts (180 s) with cancellation; clear messages for "GPU quota used up",
+7. **Local AI as a separate program.** The model needs PyTorch and stays loaded in GPU memory, so it runs in its
+   own small server. The website backend stays light and can restart without reloading the model. The pose
+   model runs on the CPU to save GPU memory, and a lock allows one try-on at a time.
+8. **Robustness.** Timeouts (180 s online, 600 s local) with cancellation; clear messages for "GPU quota used up",
    "service busy", "Space unreachable"; jobs stuck long past the time limit are marked failed.
 
 ## 6. Testing
 
-51 automated backend tests (`cd backend && pytest`), all passing. None need internet or a GPU: they use the
-mock engine or a fake Hugging Face Space.
+59 automated backend tests (`cd backend && pytest`), all passing. None need internet or a GPU: they use the
+mock engine, a fake Hugging Face Space or a fake local AI server.
 
 | Area | Tests | Examples of what is checked |
 |---|---|---|
@@ -88,6 +91,7 @@ mock engine or a fake Hugging Face Space.
 | Try-on jobs | 10 | full upload → job → poll → result flow; cache hit; validation; provider error → failed; stuck job expires; delete cascades |
 | Mix & Match | 7 | top-then-bottom order; **changing only the bottom reuses step 1**; dress = one step; wrong category rejected |
 | Hugging Face provider | 11 | category mapping; IDM-VTON rejects bottoms; timeout cancels; quota and daily-limit messages; Space unreachable; slow or no internet |
+| Local AI provider | 8 | photos sent correctly; clear messages when it is not running, too slow, crashes or is out of GPU memory; longer time limit |
 | Saved looks | 6 | save/list/delete; saving twice keeps one; **another browser can't see or delete your looks** |
 | Featured, health, seed | 3 | only generated looks listed; server health; a removed garment takes its results with it |
 
@@ -125,13 +129,14 @@ Details and images: [comparison/README.md](comparison/README.md).
 - Free GPU limits: without a Hugging Face token the quota is very small; with a free account there is
   a daily limit on ZeroGPU runs (about a dozen try-ons in our testing) that resets within 24 hours.
   Hugging Face PRO raises it to 40 GPU-minutes a day. The app shows a clear message when the limit is hit.
+  Running the model on our own GPU removes the limit, but takes about 2 minutes per garment.
 - Output resolution (576×768) is lower than the input photos.
 - Results depend on the user's photo: full-body, front-facing, plain background works best.
 
 ## 8. Future work
 - User accounts (replace the per-browser id) and sharing a look as an image.
 - "What goes with this top" outfit suggestions (e.g. colour harmony rules or image embeddings).
-- A paid or self-hosted GPU for faster, higher-resolution results; a job queue (e.g. Redis + worker)
+- A more powerful GPU for faster, higher-resolution results; a job queue (e.g. Redis + worker)
   for many simultaneous users.
 - Replace the academic-use sample images with a licensed catalogue before any public use.
 
