@@ -114,6 +114,7 @@ Covered by two tests.
 | Dress through the full app | 36–65 s |
 | Full outfit (2 steps) through the app | 55–65 s |
 | Same outfit again (cache) | instant |
+| One garment on our own RTX 3050 laptop GPU | 81–166 s |
 
 Result images are 576×768 (FASHN output size).
 
@@ -130,6 +131,8 @@ Details and images: [comparison/README.md](comparison/README.md).
   a daily limit on ZeroGPU runs (about a dozen try-ons in our testing) that resets within 24 hours.
   Hugging Face PRO raises it to 40 GPU-minutes a day. The app shows a clear message when the limit is hit.
   Running the model on our own GPU removes the limit, but takes about 2 minutes per garment.
+- Results vary with the random seed. On our own GPU, the emerald gown on Amara first came out with a missing strap
+  and a see-through patch, so for the featured look we generated several takes and picked the best one.
 - Output resolution (576×768) is lower than the input photos.
 - Results depend on the user's photo: full-body, front-facing, plain background works best.
 

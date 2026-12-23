@@ -65,7 +65,9 @@ def health() -> dict:
 
 
 @app.post("/try-on")
-def try_on(person: UploadFile = File(), garment: UploadFile = File(), category: str = Form()) -> Response:
+def try_on(person: UploadFile = File(), garment: UploadFile = File(), category: str = Form(),
+           seed: int = Form(42)) -> Response:
+    """The same inputs and seed give the same picture; a different seed gives another take."""
     if category not in CATEGORIES:
         raise HTTPException(422, "category must be top, bottom or dress")
     person_image = Image.open(person.file).convert("RGB")
@@ -75,7 +77,7 @@ def try_on(person: UploadFile = File(), garment: UploadFile = File(), category: 
         try:
             # Same settings as the Hugging Face version, so results are comparable.
             result = pipeline(person_image, garment_image, category=CATEGORIES[category], garment_photo_type="flat-lay",
-                              num_timesteps=STEPS, guidance_scale=1.5, seed=42, segmentation_free=True).images[0]
+                              num_timesteps=STEPS, guidance_scale=1.5, seed=seed, segmentation_free=True).images[0]
         except torch.cuda.OutOfMemoryError as exc:
             raise HTTPException(507, "The GPU ran out of memory") from exc
         finally:
