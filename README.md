@@ -55,7 +55,7 @@ The API docs are at http://localhost:8000/docs.
 
 ## Demo day checklist
 1. **The day before:** with `TRYON_PROVIDER=hf_space`, run `python -m seed.pregenerate` in `backend/`.
-   It generates the 8 featured looks in `seed/featured.json` with the real AI (≈1 min each) and skips
+   It generates the 6 featured looks in `seed/featured.json` with the real AI (≈1 min each) and skips
    ones already done. Run it again if some fail (free GPU quota); adding `HF_TOKEN` helps.
 2. Start the backend and frontend, open http://localhost:5173, and check the home page shows
    **Featured looks** and a green "Backend connected" dot.
