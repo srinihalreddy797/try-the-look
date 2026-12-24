@@ -9,10 +9,12 @@ from pathlib import Path
 
 from sqlmodel import Session, select
 
+from app.config import settings
 from app.models import Garment, ModelPhoto, TryOnJob
 from app.routers.tryon import PersonRef, find_job, person_hash, step_cache_key
 
 FEATURED_FILE = Path(__file__).resolve().parent.parent / "seed" / "featured.json"
+CUTOUTS = "cutouts"  # media subfolder; only looks on our own models go here, never user photos
 ORDER = {"dress": 0, "top": 1, "bottom": 2}  # Mix & Match applies the top before the bottom
 
 
@@ -24,8 +26,13 @@ def load_outfits(session: Session) -> list[dict]:
         garments = [session.exec(select(Garment).where(Garment.slug == slug)).first() for slug in entry["pieces"]]
         if model and all(garments):
             garments.sort(key=lambda g: ORDER[g.category])
-            outfits.append({"title": entry["title"], "model": model, "garments": garments})
+            outfits.append({"title": entry["title"], "stage": entry.get("stage", False), "model": model, "garments": garments})
     return outfits
+
+
+def cutout_file(job_id: str) -> Path:
+    """Where the transparent cut-out of a finished look is kept (made by seed.pregenerate)."""
+    return settings.media_dir / CUTOUTS / f"{job_id}.webp"
 
 
 def finished_chain(session: Session, model: ModelPhoto, garments: list[Garment]) -> TryOnJob | None:

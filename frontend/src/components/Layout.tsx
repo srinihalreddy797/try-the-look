@@ -1,4 +1,4 @@
-import { NavLink, Outlet } from 'react-router-dom'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
 
 const links = [
   { to: '/lookbook', label: 'Lookbook' },
@@ -8,23 +8,24 @@ const links = [
 ]
 
 export default function Layout() {
+  const home = useLocation().pathname === '/' // the home stage uses the full window width
   return (
     <div className="min-h-screen flex flex-col">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:m-2 focus:bg-ink focus:text-paper focus:px-4 focus:py-2">
         Skip to content
       </a>
-      <header className="border-b border-line">
-        <div className="mx-auto max-w-6xl px-5 py-4 flex flex-wrap items-center justify-between gap-3">
-          <NavLink to="/" className="font-display text-3xl tracking-tight">
+      <header>
+        <div className="px-5 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-3">
+          <NavLink to="/" className="font-display text-xl">
             TryTheLook
           </NavLink>
-          <nav className="flex gap-4 sm:gap-5 text-xs sm:text-sm uppercase tracking-[0.12em] sm:tracking-[0.15em]">
+          <nav className="flex gap-5 sm:gap-7 text-sm">
             {links.map((l) => (
               <NavLink
                 key={l.to}
                 to={l.to}
                 className={({ isActive }) =>
-                  `py-1 border-b ${isActive ? 'border-ink' : 'border-transparent text-muted hover:text-ink'}`
+                  `py-2 border-b ${isActive ? 'border-ink' : 'border-transparent text-muted hover:text-ink'}`
                 }
               >
                 {l.label}
@@ -34,7 +35,7 @@ export default function Layout() {
         </div>
       </header>
 
-      <main id="main" className="flex-1 mx-auto w-full max-w-6xl px-5 py-10">
+      <main id="main" className={home ? 'flex-1' : 'flex-1 mx-auto w-full max-w-6xl px-5 py-10'}>
         <Outlet />
       </main>
 

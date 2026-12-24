@@ -120,16 +120,15 @@ export default function MixMatch() {
   return (
     <div>
       <header className="mb-8">
-        <p className="text-xs uppercase tracking-[0.25em] text-accent">Style it</p>
-        <h1 className="font-display text-5xl mt-2">Mix &amp; Match</h1>
+        <h1 className="font-display text-3xl md:text-4xl">Mix &amp; Match</h1>
       </header>
 
       <div className="grid gap-8 lg:grid-cols-[7rem_minmax(0,1fr)_minmax(0,1.1fr)]">
         {/* Models */}
         <section aria-label="Choose a model" className="order-2 lg:order-1">
-          <div className="flex lg:flex-col gap-1 mb-3 text-xs uppercase tracking-widest">
+          <div className="flex lg:flex-col gap-1 mb-3 text-xs uppercase tracking-[0.08em]">
             {(['women', 'men'] as const).map((g) => (
-              <button key={g} onClick={() => setGender(g)} className={`px-2 py-1 text-left uppercase ${gender === g ? 'bg-ink text-paper' : 'hover:bg-line/60'}`}>
+              <button key={g} onClick={() => setGender(g)} className={`rounded-md px-2 py-1 text-left uppercase ${gender === g ? 'bg-ink text-paper' : 'hover:bg-line/60'}`}>
                 {g}
               </button>
             ))}
@@ -142,7 +141,7 @@ export default function MixMatch() {
                 aria-pressed={m.id === modelId}
                 className={`shrink-0 text-left outline-offset-2 ${m.id === modelId ? 'outline-2 outline-ink' : 'opacity-70 hover:opacity-100'}`}
               >
-                <img src={m.image_url} alt={m.name} className="w-20 lg:w-full aspect-[3/4] object-cover" />
+                <img src={m.image_url} alt={m.name} className="w-20 lg:w-full rounded-lg aspect-[3/4] object-cover" />
                 <span className="block text-xs mt-1">{m.name}</span>
               </button>
             ))}
@@ -151,7 +150,7 @@ export default function MixMatch() {
 
         {/* Stage */}
         <section aria-label="Your look" className="order-1 lg:order-2">
-          <div className="relative aspect-[3/4] bg-line/40 overflow-hidden">
+          <div className="relative rounded-lg aspect-[3/4] bg-line/40 overflow-hidden">
             {finalStep?.status === 'done' && finalStep.result_url ? (
               <img src={finalStep.result_url} alt="The finished look" className="h-full w-full object-cover" />
             ) : (
@@ -180,7 +179,7 @@ export default function MixMatch() {
               </div>
             )}
           </div>
-          <p className="mt-2 text-xs uppercase tracking-widest text-muted flex justify-between">
+          <p className="mt-2 text-xs uppercase tracking-[0.08em] text-muted flex justify-between">
             <span>{model?.name ?? ''}</span>
             {finalStep?.status === 'done' && <span>engine: {engineName(finalStep.provider)}</span>}
           </p>
@@ -193,16 +192,16 @@ export default function MixMatch() {
 
         {/* Outfit builder */}
         <section aria-label="Build the outfit" className="order-3 min-w-0">
-          <div className="flex gap-1 mb-6 text-xs uppercase tracking-widest">
+          <div className="flex gap-1 mb-6 text-xs uppercase tracking-[0.08em]">
             <button
               onClick={() => update({ mode: null, dress: null })}
-              className={`px-3 py-1.5 ${mode === 'separates' ? 'bg-ink text-paper' : 'hover:bg-line/60'}`}
+              className={`rounded-md px-3 py-1.5 ${mode === 'separates' ? 'bg-ink text-paper' : 'hover:bg-line/60'}`}
             >
               Top + bottom
             </button>
             <button
               onClick={() => update({ mode: 'dress', top: null, bottom: null })}
-              className={`px-3 py-1.5 ${mode === 'dress' ? 'bg-ink text-paper' : 'hover:bg-line/60'}`}
+              className={`rounded-md px-3 py-1.5 ${mode === 'dress' ? 'bg-ink text-paper' : 'hover:bg-line/60'}`}
             >
               Dress
             </button>
@@ -225,13 +224,13 @@ export default function MixMatch() {
 
           <div className="border-t border-line pt-5 mt-2 flex items-center justify-between gap-4">
             <div>
-              <p className="text-xs uppercase tracking-widest text-muted">Total</p>
+              <p className="text-xs uppercase tracking-[0.08em] text-muted">Total</p>
               <p className="font-display text-3xl">{formatPrice(total)}</p>
             </div>
             <button
               onClick={createLook}
               disabled={!canCreate || busy || (!!steps && !finished)}
-              className="bg-ink text-paper px-8 py-3 text-sm uppercase tracking-widest disabled:opacity-40"
+              className="bg-ink text-paper rounded-lg px-8 py-3 text-sm font-medium disabled:opacity-40"
             >
               {busy ? 'Starting…' : finalStep?.status === 'done' ? 'Created ✓' : 'Create look'}
             </button>
@@ -247,7 +246,7 @@ function Row({ title, picked, children }: { title: string; picked?: Garment; chi
   return (
     <div className="mb-6">
       <div className="flex items-baseline justify-between mb-2">
-        <h2 className="text-xs uppercase tracking-[0.2em]">{title}</h2>
+        <h2 className="text-xs uppercase tracking-[0.08em]">{title}</h2>
         <span className="text-sm text-muted truncate ml-3">{picked ? `${picked.name} · ${formatPrice(picked.price)}` : 'None'}</span>
       </div>
       {children}

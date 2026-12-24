@@ -4,7 +4,7 @@ import { formatPrice, mixLink, type Garment } from '../lib/api'
 export default function GarmentCard({ garment }: { garment: Garment }) {
   return (
     <article className="group min-w-0">
-      <div className="relative aspect-[3/4] overflow-hidden bg-white">
+      <div className="relative rounded-lg aspect-[3/4] overflow-hidden bg-white">
         <img
           src={garment.image_url}
           alt={garment.name}
@@ -19,13 +19,13 @@ export default function GarmentCard({ garment }: { garment: Garment }) {
         >
           <Link
             to={`/try-on?garment=${garment.id}`}
-            className="bg-ink/90 text-paper text-center text-[0.65rem] sm:text-xs uppercase tracking-widest py-2.5"
+            className="bg-ink/90 text-paper text-center text-[0.65rem] sm:text-xs uppercase tracking-[0.08em] py-2.5"
           >
             Try on
           </Link>
           <Link
             to={mixLink(null, [garment], false)}
-            className="bg-paper/95 text-ink border border-ink/25 text-center text-[0.65rem] sm:text-xs uppercase tracking-widest py-2.5"
+            className="bg-paper/95 text-ink border border-ink/25 text-center text-[0.65rem] sm:text-xs uppercase tracking-[0.08em] py-2.5"
           >
             Style it
           </Link>
@@ -35,7 +35,7 @@ export default function GarmentCard({ garment }: { garment: Garment }) {
         <h3 className="font-display text-xl leading-tight">{garment.name}</h3>
         <span className="text-sm whitespace-nowrap">{formatPrice(garment.price)}</span>
       </div>
-      <p className="text-xs uppercase tracking-widest text-muted mt-1">
+      <p className="text-xs uppercase tracking-[0.08em] text-muted mt-1">
         {garment.colour} · {garment.occasion}
       </p>
     </article>

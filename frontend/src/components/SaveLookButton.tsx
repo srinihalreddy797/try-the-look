@@ -34,7 +34,7 @@ export default function SaveLookButton({ jobId }: { jobId: string }) {
         onClick={toggle}
         disabled={busy || lookId === undefined}
         aria-pressed={saved}
-        className={`inline-flex items-center gap-2 px-5 py-3 text-sm uppercase tracking-widest border border-ink disabled:opacity-50 ${
+        className={`inline-flex items-center gap-2 rounded-lg px-5 py-3 text-sm font-medium border border-ink disabled:opacity-50 ${
           saved ? 'bg-ink text-paper' : 'hover:bg-line/60'
         }`}
       >

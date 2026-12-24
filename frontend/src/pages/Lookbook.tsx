@@ -53,8 +53,7 @@ export default function Lookbook() {
   return (
     <div>
       <header className="mb-8">
-        <p className="text-xs uppercase tracking-[0.25em] text-accent">The collection</p>
-        <h1 className="font-display text-5xl mt-2">Lookbook</h1>
+        <h1 className="font-display text-3xl md:text-4xl">Lookbook</h1>
       </header>
 
       {/* Filter bar */}
@@ -64,7 +63,7 @@ export default function Lookbook() {
             <button
               key={c || 'all'}
               onClick={() => setFilter('category', c)}
-              className={`px-3 sm:px-4 py-2 text-xs sm:text-sm uppercase tracking-widest ${
+              className={`rounded-md px-3 sm:px-4 py-2 text-xs sm:text-sm uppercase tracking-[0.08em] ${
                 filters.category === c ? 'bg-ink text-paper' : 'hover:bg-line/60'
               }`}
             >
@@ -93,7 +92,7 @@ export default function Lookbook() {
           <select
             value={filters.occasion}
             onChange={(e) => setFilter('occasion', e.target.value)}
-            className="bg-transparent border border-line px-3 py-2 capitalize"
+            className="bg-transparent border border-line rounded-md px-3 py-2 capitalize"
             aria-label="Occasion"
           >
             <option value="">Any occasion</option>
@@ -134,7 +133,7 @@ export default function Lookbook() {
       ) : garments === null ? (
         <div className="grid grid-cols-2 gap-6 md:grid-cols-3 lg:grid-cols-4">
           {Array.from({ length: 8 }).map((_, i) => (
-            <div key={i} className="aspect-[3/4] bg-line/50 animate-pulse" />
+            <div key={i} className="rounded-lg aspect-[3/4] bg-line/50 animate-pulse" />
           ))}
         </div>
       ) : garments.length === 0 ? (

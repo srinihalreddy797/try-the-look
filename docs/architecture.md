@@ -207,7 +207,7 @@ trythelook/
     app/images.py         upload checks, resizing, EXIF removal
     seed/                 catalogue, sample images, featured looks, pregenerate script
     tools/compare_models  AI model comparison for the report
-    tests/                59 pytest tests
+    tests/                61 pytest tests
   local_ai/server.py      runs FASHN VTON v1.5 on our own GPU (separate program)
   docs/                   this page, diagrams, screenshots, comparison, report notes
 ```

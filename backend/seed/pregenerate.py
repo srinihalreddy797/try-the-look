@@ -8,11 +8,30 @@ Safe to run again: finished looks are skipped. If the free GPU quota runs out, r
 """
 import time
 
+import httpx
+
 from sqlmodel import Session
 
 from app.db import create_db_and_tables, engine
-from app.featured import load_outfits
+from app.config import settings
+from app.featured import cutout_file, load_outfits
 from app.routers.tryon import PersonRef, find_or_create_job, person_hash, provider_label, run_job
+
+
+def cut_out(job) -> str:
+    """Remove the background of a finished look for the home page stage. Needs the local AI running."""
+    target = cutout_file(job.id)
+    if target.exists():
+        return ""
+    try:
+        response = httpx.post(f"{settings.local_ai_url.rstrip('/')}/cutout", timeout=60, trust_env=False,
+                              files={"person": (settings.media_dir / job.result_path).read_bytes()})
+        response.raise_for_status()
+    except httpx.HTTPError as exc:
+        return f" (no cut-out: is local_ai running? {type(exc).__name__})"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(response.content)
+    return ", cut-out made"
 
 
 def run() -> None:
@@ -41,7 +60,7 @@ def run() -> None:
             # Failed steps are never reused by the cache, so the next run simply tries them again.
             if ok:
                 done += 1
-                print(f"{label}\n    ready: OK")
+                print(f"{label}\n    ready: OK" + (cut_out(base) if outfit["stage"] else ""))
             else:
                 failed += 1
     print(f"\n{done} of {len(outfits)} featured looks ready." + (f" {failed} not ready yet; run again later." if failed else ""))

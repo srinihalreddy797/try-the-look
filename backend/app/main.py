@@ -38,10 +38,10 @@ app.include_router(mix.router)
 app.include_router(looks.router)
 app.include_router(featured.router)
 
-# Serve catalogue images publicly. User uploads and try-on results are NOT mounted here:
+# Serve catalogue images and cut-outs of our own models publicly. User uploads and try-on results are NOT mounted here:
 # they are only reachable through /api/uploads/{id} and /api/tryon/{id} with their secret ids.
 settings.media_dir.mkdir(parents=True, exist_ok=True)
-for folder in ("garments", "models"):
+for folder in ("garments", "models", "cutouts"):
     (settings.media_dir / folder).mkdir(exist_ok=True)
     app.mount(f"/media/{folder}", StaticFiles(directory=settings.media_dir / folder), name=f"media-{folder}")
 

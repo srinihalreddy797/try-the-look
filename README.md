@@ -59,12 +59,13 @@ The API docs are at http://localhost:8000/docs.
 
 ## Demo day checklist
 1. **The day before:** choose the engine you will demo with (`local` or `hf_space`) and run
-   `python -m seed.pregenerate` in `backend/`. It generates the 6 featured looks in `seed/featured.json`
+   `python -m seed.pregenerate` in `backend/`. It generates the 11 featured looks in `seed/featured.json`
    with the real AI (about 20 min in total with `local`) and skips ones already done. If some fail
    (free online GPU quota), run it again later. With `local`, plug the laptop in and start `local_ai/start.bat` first.
 2. Start the backend and frontend, open http://localhost:5173, and check the home page shows
-   **Featured looks** and a green "Backend connected" dot.
-3. Good demo path: **Home → Featured look → Mix & Match** (instant, cached) → change only the bottom
+   the row of 8 models under **Try the Look** and a green "Backend connected" dot. The row needs the
+   cut-outs that `pregenerate` makes with the local AI; without them a simpler intro is shown.
+3. Good demo path: **Home → drag to a look → click to zoom → Restyle this look (Mix & Match)** (instant, cached) → change only the bottom
    (only step 2 runs: ~40 s online, ~2 min local) → **♡ Save** → **Saved → Compare** → **Lookbook → filters → Try on** with a
    full-body photo → **Delete my photo**.
 4. No internet at the venue? `local` works offline. No GPU either? Set `TRYON_PROVIDER=mock` and restart the backend: everything still

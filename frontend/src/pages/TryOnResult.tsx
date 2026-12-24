@@ -67,13 +67,12 @@ export default function TryOnResult() {
     <div>
       <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs uppercase tracking-[0.25em] text-accent">Your look</p>
-          <h1 className="font-display text-5xl mt-2">{garment?.name ?? 'Try-on'}</h1>
+          <h1 className="font-display text-3xl md:text-4xl">{garment?.name ?? 'Try-on'}</h1>
           {garment && <p className="text-muted mt-1">{formatPrice(garment.price)}</p>}
         </div>
         <div className="flex flex-wrap items-center gap-3">
           {job?.status === 'done' && <SaveLookButton jobId={job.id} />}
-          <Link to="/try-on" className="border border-ink px-6 py-3 text-sm uppercase tracking-widest">Try another piece</Link>
+          <Link to="/try-on" className="border border-ink rounded-lg px-6 py-3 text-sm font-medium">Try another piece</Link>
         </div>
       </header>
 
@@ -82,7 +81,7 @@ export default function TryOnResult() {
         <Figure label="The piece" src={garment?.image_url ?? null} white />
 
         <figure>
-          <div className="aspect-[3/4] bg-line/40 flex items-center justify-center overflow-hidden">
+          <div className="rounded-lg aspect-[3/4] bg-line/40 flex items-center justify-center overflow-hidden">
             {job?.status === 'done' && job.result_url ? (
               <img src={job.result_url} alt="Try-on result" className="h-full w-full object-contain" />
             ) : job?.status === 'failed' ? (
@@ -100,7 +99,7 @@ export default function TryOnResult() {
               </div>
             )}
           </div>
-          <figcaption className="mt-2 text-xs uppercase tracking-widest text-muted flex justify-between">
+          <figcaption className="mt-2 text-xs uppercase tracking-[0.08em] text-muted flex justify-between">
             <span>After</span>
             {job?.status === 'done' && <span>{job.cached ? 'from cache · ' : ''}engine: {engineName(job.provider)}</span>}
           </figcaption>
@@ -113,10 +112,10 @@ export default function TryOnResult() {
 function Figure({ label, src, white }: { label: string; src: string | null; white?: boolean }) {
   return (
     <figure>
-      <div className={`aspect-[3/4] overflow-hidden ${white ? 'bg-white' : 'bg-line/40'}`}>
+      <div className={`rounded-lg aspect-[3/4] overflow-hidden ${white ? 'bg-white' : 'bg-line/40'}`}>
         {src && <img src={src} alt={label} className="h-full w-full object-contain" />}
       </div>
-      <figcaption className="mt-2 text-xs uppercase tracking-widest text-muted">{label}</figcaption>
+      <figcaption className="mt-2 text-xs uppercase tracking-[0.08em] text-muted">{label}</figcaption>
     </figure>
   )
 }

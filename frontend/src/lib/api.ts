@@ -183,6 +183,8 @@ export type FeaturedLook = {
   title: string
   job_id: string
   result_url: string
+  /** Transparent cut-out of the person, for the home stage. Null if it hasn't been made. */
+  cutout_url: string | null
   model: { id: number; name: string }
   garments: { id: number; name: string; category: Garment['category']; price: number; image_url: string }[]
   total_price: number

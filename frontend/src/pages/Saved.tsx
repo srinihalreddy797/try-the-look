@@ -46,8 +46,7 @@ export default function Saved() {
     <div>
       <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs uppercase tracking-[0.25em] text-accent">Your wardrobe</p>
-          <h1 className="font-display text-5xl mt-2">Saved looks</h1>
+          <h1 className="font-display text-3xl md:text-4xl">Saved looks</h1>
         </div>
         {looks && looks.length > 1 && (
           <div className="flex items-center gap-4">
@@ -57,7 +56,7 @@ export default function Saved() {
             <button
               onClick={() => setCompare(compare, 'compare')}
               disabled={compare.length < 2}
-              className="bg-ink text-paper px-6 py-3 text-sm uppercase tracking-widest disabled:opacity-40"
+              className="bg-ink text-paper rounded-lg px-6 py-3 text-sm font-medium disabled:opacity-40"
             >
               Compare
             </button>
@@ -67,15 +66,15 @@ export default function Saved() {
 
       {looks === null ? (
         <div className="grid grid-cols-2 gap-6 md:grid-cols-3 lg:grid-cols-4">
-          {Array.from({ length: 4 }).map((_, i) => <div key={i} className="aspect-[3/4] bg-line/50 animate-pulse" />)}
+          {Array.from({ length: 4 }).map((_, i) => <div key={i} className="rounded-lg aspect-[3/4] bg-line/50 animate-pulse" />)}
         </div>
       ) : looks.length === 0 ? (
         <div className="py-20 text-center">
           <p className="font-display text-3xl">No saved looks yet</p>
           <p className="mt-2 text-muted">Create a look and tap ♡ Save look to keep it here.</p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <Link to="/mix" className="bg-ink text-paper px-6 py-3 text-sm uppercase tracking-widest">Mix &amp; Match</Link>
-            <Link to="/try-on" className="border border-ink px-6 py-3 text-sm uppercase tracking-widest">Try on yourself</Link>
+            <Link to="/mix" className="bg-ink text-paper rounded-lg px-6 py-3 text-sm font-medium">Mix &amp; Match</Link>
+            <Link to="/try-on" className="border border-ink rounded-lg px-6 py-3 text-sm font-medium">Try on yourself</Link>
           </div>
         </div>
       ) : (
@@ -85,12 +84,12 @@ export default function Saved() {
             const full = !ticked && compare.length >= MAX_COMPARE
             return (
               <article key={look.id} className="min-w-0">
-                <div className={`relative aspect-[3/4] bg-line/40 overflow-hidden outline-offset-2 ${ticked ? 'outline-2 outline-ink' : ''}`}>
+                <div className={`relative rounded-lg aspect-[3/4] bg-line/40 overflow-hidden outline-offset-2 ${ticked ? 'outline-2 outline-ink' : ''}`}>
                   <Link to={lookLink(look)}>
                     <img src={look.job.result_url ?? ''} alt={look.name} className="h-full w-full object-cover" />
                   </Link>
                   <label
-                    className={`absolute top-2 left-2 flex items-center gap-1.5 bg-paper/90 px-2 py-1 text-xs uppercase tracking-widest ${
+                    className={`absolute top-2 left-2 flex items-center gap-1.5 bg-paper/90 px-2 py-1 text-xs uppercase tracking-[0.08em] ${
                       full ? 'opacity-40' : 'cursor-pointer'
                     }`}
                   >
@@ -123,10 +122,9 @@ function Compare({ looks, onBack }: { looks: Look[]; onBack: () => void }) {
     <div>
       <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs uppercase tracking-[0.25em] text-accent">Side by side</p>
-          <h1 className="font-display text-5xl mt-2">Compare looks</h1>
+          <h1 className="font-display text-3xl md:text-4xl">Compare looks</h1>
         </div>
-        <button onClick={onBack} className="border border-ink px-6 py-3 text-sm uppercase tracking-widest">← Back to saved</button>
+        <button onClick={onBack} className="border border-ink rounded-lg px-6 py-3 text-sm font-medium">← Back to saved</button>
       </header>
 
       {looks.length < 2 ? (
@@ -135,14 +133,14 @@ function Compare({ looks, onBack }: { looks: Look[]; onBack: () => void }) {
         <div className={`grid gap-8 ${cols}`}>
           {looks.map((look) => (
             <article key={look.id} className="min-w-0">
-              <img src={look.job.result_url ?? ''} alt={look.name} className="w-full aspect-[3/4] object-cover bg-line/40" />
+              <img src={look.job.result_url ?? ''} alt={look.name} className="w-full rounded-lg aspect-[3/4] object-cover bg-line/40" />
               <h2 className="font-display text-2xl mt-4 leading-tight">{look.name}</h2>
 
               <dl className="mt-4 border-t border-line text-sm">
                 <Row label="Total">
                   <span className="font-display text-2xl">{formatPrice(look.total_price)}</span>
                   {look.total_price === cheapest && looks.length > 1 && (
-                    <span className="ml-2 text-xs uppercase tracking-widest text-accent">Best price</span>
+                    <span className="ml-2 text-xs uppercase tracking-[0.08em] text-accent">Best price</span>
                   )}
                 </Row>
                 <Row label="Worn by">{look.person.name}</Row>
@@ -157,7 +155,7 @@ function Compare({ looks, onBack }: { looks: Look[]; onBack: () => void }) {
                     <img src={g.image_url} alt="" className="size-14 object-cover bg-white" />
                     <div className="min-w-0 flex-1">
                       <p className="truncate">{g.name}</p>
-                      <p className="text-xs text-muted uppercase tracking-widest">{g.category} · {g.colour}</p>
+                      <p className="text-xs text-muted uppercase tracking-[0.08em]">{g.category} · {g.colour}</p>
                     </div>
                     <span className="text-sm">{formatPrice(g.price)}</span>
                   </li>
@@ -176,7 +174,7 @@ function Compare({ looks, onBack }: { looks: Look[]; onBack: () => void }) {
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex items-baseline justify-between py-2.5 border-b border-line">
-      <dt className="text-xs uppercase tracking-widest text-muted">{label}</dt>
+      <dt className="text-xs uppercase tracking-[0.08em] text-muted">{label}</dt>
       <dd>{children}</dd>
     </div>
   )

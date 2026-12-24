@@ -44,6 +44,7 @@ pieces look together, or how they would look on the shopper.
 | Try on yourself | Photo upload → garment → background AI job → result with before/after | `routers/uploads.py`, `routers/tryon.py`, `pages/TryOn*.tsx` |
 | Try-on engines | `TryOnProvider` interface; `MockProvider` (no AI), `HFSpaceProvider` (adapters per Hugging Face Space) and `LocalProvider` (our own GPU) | `app/tryon/`, `local_ai/` |
 | Saved looks & compare | Save results per browser; compare up to 3 looks on price, occasion and pieces | `routers/looks.py`, `pages/Saved.tsx` |
+| Home stage ("Try the Look") | Cut-out models in a row: drag, ruler, arrows or keyboard to browse; click to zoom in with hotspots on the pieces. The background is removed by the same body-part AI model the try-on uses | `components/LookStage.tsx`, `/cutout` in `local_ai/server.py` |
 | Featured looks | Curated outfits generated in advance so the demo is instant | `seed/featured.json`, `seed/pregenerate.py` |
 
 ## 4. Technology choices (and why)
@@ -81,7 +82,7 @@ pieces look together, or how they would look on the shopper.
 
 ## 6. Testing
 
-59 automated backend tests (`cd backend && pytest`), all passing. None need internet or a GPU: they use the
+61 automated backend tests (`cd backend && pytest`), all passing. None need internet or a GPU: they use the
 mock engine, a fake Hugging Face Space or a fake local AI server.
 
 | Area | Tests | Examples of what is checked |
@@ -93,7 +94,7 @@ mock engine, a fake Hugging Face Space or a fake local AI server.
 | Hugging Face provider | 11 | category mapping; IDM-VTON rejects bottoms; timeout cancels; quota and daily-limit messages; Space unreachable; slow or no internet |
 | Local AI provider | 8 | photos sent correctly; clear messages when it is not running, too slow, crashes or is out of GPU memory; longer time limit |
 | Saved looks | 6 | save/list/delete; saving twice keeps one; **another browser can't see or delete your looks** |
-| Featured, health, seed | 3 | only generated looks listed; server health; a removed garment takes its results with it |
+| Featured, health, seed | 5 | only generated looks listed; stage cut-outs saved and offered only once made; server health; a removed garment takes its results with it |
 
 Manual checks: every page at desktop and phone width (390 px); real AI runs end to end (see §7).
 

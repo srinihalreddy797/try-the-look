@@ -6,6 +6,7 @@ takes a while to load. It loads the model once, then answers one try-on at a tim
     python server.py            start on http://127.0.0.1:8001 (only this computer can reach it)
 
 Routes: GET /health · POST /try-on (person image, garment image, category) → JPEG
+        POST /cutout (person image) → WebP with a transparent background
 """
 import io
 import logging
@@ -16,6 +17,8 @@ import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 
+import cv2
+import numpy as np
 import torch
 import uvicorn
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
@@ -87,6 +90,30 @@ def try_on(person: UploadFile = File(), garment: UploadFile = File(), category: 
     out = io.BytesIO()
     result.save(out, "JPEG", quality=95)
     return Response(out.getvalue(), media_type="image/jpeg")
+
+
+@app.post("/cutout")
+def cutout(person: UploadFile = File()) -> Response:
+    """Cut the person out of the background, cropped tightly around them."""
+    image = np.array(Image.open(person.file).convert("RGB"))
+    with gpu_lock:
+        # The body-part model says how likely each pixel is background; everything else is the person.
+        scores = pipeline.hp_model.predict(image, return_logits=True)
+        background = torch.softmax(scores.float(), 1)[0, 0].cpu().numpy()
+        torch.cuda.empty_cache()
+    # Start a little inside the edge, so no rim of the old background is left.
+    alpha = np.clip((0.5 - background) / 0.35, 0, 1)
+    count, labels, stats, _ = cv2.connectedComponentsWithStats((alpha > 0.5).astype(np.uint8))
+    if count < 2:
+        raise HTTPException(422, "No person found in the picture")
+    # Keep the largest shape only: drops stray specks.
+    biggest = 1 + stats[1:, cv2.CC_STAT_AREA].argmax()
+    alpha[cv2.dilate((labels == biggest).astype(np.uint8), np.ones((5, 5))) == 0] = 0
+    x, y, w, h = stats[biggest][:4]
+    rgba = np.dstack([image, (alpha * 255).astype(np.uint8)])[y:y + h, x:x + w]
+    out = io.BytesIO()
+    Image.fromarray(rgba).save(out, "WEBP", quality=92)
+    return Response(out.getvalue(), media_type="image/webp")
 
 
 if __name__ == "__main__":

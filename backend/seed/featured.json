@@ -4,7 +4,17 @@
     "model": "hana",
     "pieces": [
       "blue-blossom-midi"
-    ]
+    ],
+    "stage": true
+  },
+  {
+    "title": "Riviera Stripes",
+    "model": "theo",
+    "pieces": [
+      "breton-stripe-tee",
+      "distressed-patch-jeans"
+    ],
+    "stage": true
   },
   {
     "title": "Sunshine Weekend",
@@ -12,7 +22,51 @@
     "pieces": [
       "sunshine-crop-cami",
       "cream-straight-chinos"
-    ]
+    ],
+    "stage": true
+  },
+  {
+    "title": "Mountain Trail",
+    "model": "kai",
+    "pieces": [
+      "mountain-print-tee",
+      "cream-straight-chinos"
+    ],
+    "stage": true
+  },
+  {
+    "title": "Emerald Evening",
+    "model": "hana",
+    "pieces": [
+      "emerald-tulle-gown"
+    ],
+    "stage": true
+  },
+  {
+    "title": "City Polo",
+    "model": "kai",
+    "pieces": [
+      "colour-block-polo",
+      "paisley-jogger-trousers"
+    ],
+    "stage": true
+  },
+  {
+    "title": "Velvet & Rose",
+    "model": "mei",
+    "pieces": [
+      "velvet-wrap-top",
+      "dusty-pink-jeans"
+    ],
+    "stage": true
+  },
+  {
+    "title": "Sunset Maxi",
+    "model": "hana",
+    "pieces": [
+      "sunset-print-maxi"
+    ],
+    "stage": true
   },
   {
     "title": "Smart Casual",
@@ -35,14 +89,6 @@
     "pieces": [
       "blush-chiffon-blouse",
       "monochrome-print-trousers"
-    ]
-  },
-  {
-    "title": "Riviera Stripes",
-    "model": "theo",
-    "pieces": [
-      "breton-stripe-tee",
-      "distressed-patch-jeans"
     ]
   }
 ]

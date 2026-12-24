@@ -23,7 +23,7 @@ export default function GarmentStrip({ category, selectedId, onSelect, allowNone
     if (row.current && el) row.current.scrollLeft = el.offsetLeft - row.current.offsetLeft - 8
   }, [items, selectedId])
 
-  const tile = 'shrink-0 w-24 aspect-[3/4] outline-offset-2'
+  const tile = 'shrink-0 w-24 rounded-lg aspect-[3/4] outline-offset-2'
 
   return (
     <div ref={row} className="flex gap-2.5 overflow-x-auto pb-2 pl-0.5 pt-0.5">
@@ -31,7 +31,7 @@ export default function GarmentStrip({ category, selectedId, onSelect, allowNone
         <button
           onClick={() => onSelect(null)}
           aria-pressed={selectedId === null}
-          className={`${tile} border border-dashed border-muted/50 text-xs uppercase tracking-widest text-muted ${
+          className={`${tile} border border-dashed border-muted/50 text-xs uppercase tracking-[0.08em] text-muted ${
             selectedId === null ? 'outline-2 outline-ink text-ink' : 'hover:border-ink'
           }`}
         >

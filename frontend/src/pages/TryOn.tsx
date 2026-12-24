@@ -74,17 +74,16 @@ export default function TryOn() {
   return (
     <div>
       <header className="mb-8">
-        <p className="text-xs uppercase tracking-[0.25em] text-accent">Virtual fitting room</p>
-        <h1 className="font-display text-5xl mt-2">Try on yourself</h1>
+        <h1 className="font-display text-3xl md:text-4xl">Try on yourself</h1>
       </header>
 
       <div className="grid gap-10 lg:grid-cols-[1fr_1.4fr]">
         {/* Step 1: who */}
         <section>
-          <h2 className="text-xs uppercase tracking-[0.2em] mb-4">1 · Your photo</h2>
+          <h2 className="text-xs uppercase tracking-[0.08em] mb-4">1 · Your photo</h2>
           {person ? (
             <div>
-              <img src={personImage} alt="Person to dress" className="w-full aspect-[3/4] max-h-[28rem] object-contain bg-line/40" />
+              <img src={personImage} alt="Person to dress" className="w-full rounded-lg aspect-[3/4] max-h-[28rem] object-contain bg-line/40" />
               <div className="mt-3 flex gap-4 text-sm">
                 <button onClick={() => setPerson(null)} className="underline text-muted hover:text-ink">Change</button>
                 {person.kind === 'upload' && (
@@ -113,7 +112,7 @@ export default function TryOn() {
 
         {/* Step 2: what */}
         <section>
-          <h2 className="text-xs uppercase tracking-[0.2em] mb-4">2 · Choose a piece</h2>
+          <h2 className="text-xs uppercase tracking-[0.08em] mb-4">2 · Choose a piece</h2>
           <GarmentPicker selected={garment} onSelect={setGarment} />
         </section>
       </div>
@@ -127,7 +126,7 @@ export default function TryOn() {
           <button
             onClick={tryItOn}
             disabled={!person || !garment || starting}
-            className="bg-ink text-paper px-8 py-3 text-sm uppercase tracking-widest disabled:opacity-40"
+            className="bg-ink text-paper rounded-lg px-8 py-3 text-sm font-medium disabled:opacity-40"
           >
             {starting ? 'Starting…' : 'Try it on'}
           </button>
