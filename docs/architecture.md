@@ -14,6 +14,7 @@ flowchart TB
     U([User's browser])
 
     subgraph FE["Frontend · React + Vite + TypeScript + Tailwind"]
+        P0[Home<br/>Try the Look stage]
         P1[Lookbook]
         P2[Mix & Match]
         P3[Try On]
@@ -28,12 +29,13 @@ flowchart TB
         M[MockProvider<br/>no AI, instant]
         H[HFSpaceProvider<br/>gradio_client]
         L[LocalProvider<br/>httpx]
+        PG[Setup script<br/>seed.pregenerate<br/>makes the home page looks]
     end
 
     DB[(SQLite<br/>SQLModel)]
-    FS[/media folder<br/>garments · models<br/>uploads · results/]
+    FS[/media folder<br/>garments · models<br/>uploads · results<br/>cut-outs/]
     HF[[Hugging Face Space<br/>FASHN VTON v1.5 / IDM-VTON<br/>free ZeroGPU]]
-    LA[[Local AI server<br/>FASHN VTON v1.5<br/>our own NVIDIA GPU]]
+    LA[[Local AI server · our own NVIDIA GPU<br/>FASHN VTON v1.5: try-on<br/>FASHN human parser: cut-outs]]
 
     U --> FE
     FE -- "JSON over HTTP (/api)" --> R
@@ -45,12 +47,14 @@ flowchart TB
     TP --> M
     TP --> H
     TP --> L
-    L -- "images stay on<br/>this computer" --> LA
-    LA -- "result image" --> L
+    L <-- "images in, result back<br/>(stay on this computer)" --> LA
     H -- "person + garment images" --> HF
     HF -- "result image" --> H
     J --> FS
     J --> DB
+    J ~~~ PG
+    PG <-- "finished look in,<br/>cut-out back" --> LA
+    PG -- "save cut-out" --> FS
 ```
 
 **Why this design**
@@ -60,6 +64,9 @@ flowchart TB
   Swapping AI models (or using the instant mock while developing) changes one setting in `.env`.
 - **Cache.** The same inputs always produce the same result, so results are stored under a fingerprint
   of the inputs and never generated twice. This saves free GPU time and makes demos instant.
+- **Cut-outs made in advance.** The home page stage shows models without a background. The setup script
+  sends each finished look to the local AI server, where a human parser marks which pixels belong to the
+  person and makes the rest transparent. This is done only for our own model photos, never for user photos.
 
 ## 2. One try-on request, step by step
 
