@@ -106,10 +106,11 @@ def cutout(person: UploadFile = File()) -> Response:
     count, labels, stats, _ = cv2.connectedComponentsWithStats((alpha > 0.5).astype(np.uint8))
     if count < 2:
         raise HTTPException(422, "No person found in the picture")
-    # Keep the largest shape only: drops stray specks.
-    biggest = 1 + stats[1:, cv2.CC_STAT_AREA].argmax()
-    alpha[cv2.dilate((labels == biggest).astype(np.uint8), np.ones((5, 5))) == 0] = 0
-    x, y, w, h = stats[biggest][:4]
+    # Keep the body and any sizeable separate part (a foot below a long skirt); drop stray specks.
+    areas = stats[1:, cv2.CC_STAT_AREA]
+    kept = np.isin(labels, 1 + np.flatnonzero(areas >= areas.max() * 0.003)).astype(np.uint8)
+    alpha[cv2.dilate(kept, np.ones((5, 5))) == 0] = 0
+    x, y, w, h = cv2.boundingRect(kept)
     rgba = np.dstack([image, (alpha * 255).astype(np.uint8)])[y:y + h, x:x + w]
     out = io.BytesIO()
     Image.fromarray(rgba).save(out, "WEBP", quality=92)
