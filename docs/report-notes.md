@@ -19,7 +19,8 @@ frontend and a Python FastAPI backend. Try-on runs as background jobs on pretrai
 try-on models (FASHN VTON v1.5 and IDM-VTON) hosted on free Hugging Face GPUs or run on our own laptop GPU, behind a pluggable
 interface so models can be swapped or compared. Results are cached by a hash of their inputs, so a
 combination is never generated twice, and user photos are handled privately and can be deleted.
-A full outfit (top + bottom) is produced by chaining two try-on steps.
+A full outfit (top + bottom) is produced by chaining two try-on steps. The home page presents finished
+looks as cut-out models on an interactive stage, with backgrounds removed by a human-parsing AI model.
 
 ## 2. Problem statement and objectives
 
@@ -79,6 +80,15 @@ pieces look together, or how they would look on the shopper.
    model runs on the CPU to save GPU memory, and a lock allows one try-on at a time.
 8. **Robustness.** Timeouts (180 s online, 600 s local) with cancellation; clear messages for "GPU quota used up",
    "service busy", "Space unreachable"; jobs stuck long past the time limit are marked failed.
+9. **Cut-outs from a model we already had.** The home page needs models without a background. The try-on
+   pipeline already includes a human parser (an AI model that labels each pixel as background, face, top,
+   trousers and so on), so we reuse it instead of adding another tool:
+   - Pixels that are probably background become transparent, with soft edges so the outline is not jagged.
+   - Small stray specks are removed, and the picture is cropped to the person and saved as WebP, a small
+     format that supports transparency.
+   - Cut-outs are made once by the setup script, so visitors never wait for them. If fewer than five are
+     ready, the home page shows a simpler intro instead.
+   - Only our own model photos are cut out, never photos that users upload.
 
 ## 6. Testing
 
@@ -104,6 +114,12 @@ as failed when it started (to clean up after crashes). But the pre-generation sc
 counts as stuck only if it is much older than the time limit, which any program can check safely.
 Covered by two tests.
 
+**A second bug, found by looking at the pictures:** in the Sunset Maxi look, one foot disappeared from the
+cut-out. We had kept only the largest connected area to remove specks, but under a long skirt a foot is
+separate from the rest of the body. Fix: keep every part that is at least 0.3% of the size of the largest one.
+All eight cut-outs were made again and checked by eye. Automated tests did not catch this, which shows why
+image results also need a manual check.
+
 ## 7. Results
 
 **Real AI timings (free Hugging Face ZeroGPU, FASHN VTON v1.5)**
@@ -116,8 +132,9 @@ Covered by two tests.
 | Full outfit (2 steps) through the app | 55–65 s |
 | Same outfit again (cache) | instant |
 | One garment on our own RTX 3050 laptop GPU | 81–166 s |
+| One cut-out on the same GPU | about 0.2 s (first one after a pause: about 6 s) |
 
-Result images are 576×768 (FASHN output size).
+Result images are 576×768 (FASHN output size). The eight home page cut-outs are 22–57 KB each.
 
 **Model comparison (FASHN VTON v1.5 vs IDM-VTON, 4 tops, same inputs):** FASHN kept small details
 (buttons, collars, colours) better in 3 of 4 cases; IDM-VTON kept a flared-sleeve shape that FASHN
@@ -134,6 +151,9 @@ Details and images: [comparison/README.md](comparison/README.md).
   Running the model on our own GPU removes the limit, but takes about 2 minutes per garment.
 - Results vary with the random seed. On our own GPU, the emerald gown on Amara first came out with a missing strap
   and a see-through patch, so for the featured look we generated several takes and picked the best one.
+- The home page stage needs photos that show the whole person. Four of our models are cropped at the head or
+  thighs in the original photo, so the eight looks on the stage share the remaining models.
+- Making cut-outs needs the local AI server; the Hugging Face option does not provide them.
 - Output resolution (576×768) is lower than the input photos.
 - Results depend on the user's photo: full-body, front-facing, plain background works best.
 
@@ -146,6 +166,7 @@ Details and images: [comparison/README.md](comparison/README.md).
 
 ## 9. References (check details and venues before final submission)
 - FASHN AI, *FASHN VTON v1.5*, open-source virtual try-on model, Apache-2.0 (Hugging Face: `fashn-ai/fashn-vton-1.5`).
+- FASHN AI, *FASHN Human Parser*, the body-part segmentation model used for the cut-outs (Hugging Face: `fashn-ai/fashn-human-parser`).
 - Y. Choi et al., *Improving Diffusion Models for Authentic Virtual Try-on in the Wild* (IDM-VTON), 2024.
 - Y. Xu et al., *OOTDiffusion: Outfitting Fusion based Latent Diffusion for Controllable Virtual Try-on*, 2024.
 - Z. Chong et al., *CatVTON: Concatenation Is All You Need for Virtual Try-On with Diffusion Models*, 2024.
